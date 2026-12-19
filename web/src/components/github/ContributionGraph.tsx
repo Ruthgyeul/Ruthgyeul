@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { contributionLabel, monthName, WEEKDAY_SHORT } from "@/lib/format";
 import { COLUMNS, ROWS } from "@/lib/github";
 import type { GithubPayload } from "@/lib/github-types";
@@ -13,12 +16,20 @@ const shadeFor = (level: number): string => contribShades[level] ?? contribShade
 /**
  * 26-week contribution heatmap. Cells arrive in row-major order (row = weekday).
  * On narrow screens the graph keeps a readable cell size and scrolls
- * horizontally inside its own container instead of shrinking.
+ * horizontally inside its own container instead of shrinking; it starts
+ * scrolled to the right so the most recent weeks are visible first.
  */
 export function ContributionGraph({ data }: { data: GraphData }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  }, []);
+
   return (
     <div>
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div ref={scrollerRef} className="-mx-1 overflow-x-auto px-1 pb-1">
         <div className="flex min-w-[520px] gap-2">
           <div
             aria-hidden
