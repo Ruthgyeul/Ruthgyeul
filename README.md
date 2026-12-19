@@ -42,7 +42,7 @@
 | Organization | Role | Period |
 |---|---|---|
 | GDGoC Inha | Core Member, Tech Team (FE) | 2025.03 – 2025.06 |
-| Arbitrum | Ambassador | 2025.02 – |
+| Arbitrum | Ambassador | 2025.02 – 2026.09 |
 | Hyperbolic | Ambassador | 2025.02 – |
 | Blockchain Valley 6th | Dev Team Senior | 2024.09 – on hold |
 | 2024 알파코 청소년 디지털 문제해결 프로젝트 | 심화 프로그램 멘토 | 2024.08 – 2024.11 |
