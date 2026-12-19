@@ -52,7 +52,8 @@ web/
 │   │   └── globals.css
 │   ├── components/           # BootScreen, CommandPalette, TerminalBar, …
 │   └── lib/
-│       ├── content.ts        # ← EDIT THIS to change any site copy/data (KO/EN)
+│       ├── content.ts        # ← EDIT THIS to change any site copy/data
+│       ├── format.ts         # date / contribution label formatters
 │       └── theme.ts          # color tokens
 ├── next.config.ts            # server config + security headers
 └── public/                   # favicon.svg, robots.txt
@@ -62,8 +63,8 @@ web/
 
 Everything shown on the page — bio, skills, tools, awards, experience,
 education, links — is defined in [`src/lib/content.ts`](src/lib/content.ts) as
-bilingual (`{ ko, en }`) data. Add an award or a job by appending to the relevant
-array; no component changes needed.
+plain English data. Add an award or a job by appending to the relevant array; no
+component changes needed.
 
 ## Deploying (self-hosted)
 
