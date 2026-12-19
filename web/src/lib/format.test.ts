@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contributionLabel, plural, relativeTime } from "./format";
+import { contributionLabel, formatCount, monthName, plural, relativeTime } from "./format";
 
 describe("plural", () => {
   it("adds an 's' for anything other than exactly one", () => {
@@ -42,5 +42,25 @@ describe("contributionLabel", () => {
     expect(contributionLabel("2026-07-10", 0)).toBe("No contributions on Jul 10");
     expect(contributionLabel("2026-07-10", 1)).toBe("1 contribution on Jul 10");
     expect(contributionLabel("2026-01-03", 12)).toBe("12 contributions on Jan 3");
+  });
+});
+
+describe("monthName", () => {
+  it("maps month numbers to short names", () => {
+    expect(monthName("1")).toBe("Jan");
+    expect(monthName("12")).toBe("Dec");
+  });
+
+  it("returns an empty string for blank or invalid labels", () => {
+    expect(monthName("")).toBe("");
+    expect(monthName("13")).toBe("");
+    expect(monthName("x")).toBe("");
+  });
+});
+
+describe("formatCount", () => {
+  it("adds thousands separators", () => {
+    expect(formatCount(0)).toBe("0");
+    expect(formatCount(1234)).toBe("1,234");
   });
 });
