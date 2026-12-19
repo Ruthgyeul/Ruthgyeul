@@ -16,6 +16,8 @@ export const identity = {
   name: "Jaeah Lee",
   initials: "JL",
   githubHandle: "Ruthgyeul",
+  /** Profile picture (same as the GitHub avatar), served from /public. */
+  avatar: "/avatar.jpg",
 } as const;
 
 /** Top-level pages, in header order. */

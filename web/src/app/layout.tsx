@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { identity } from "@/lib/content";
 import { toInlineScriptJson } from "@/lib/json";
 import { SITE_URL } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-mode";
@@ -68,11 +69,11 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/64x64.png", sizes: "64x64", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
     ],
     shortcut: ["/favicon.ico"],
-    apple: [{ url: "/icons/512x512.png", sizes: "512x512", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -115,7 +116,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Jaeah Lee",
   url: SITE_URL,
-  image: `${SITE_URL}/icons/512x512.png`,
+  image: `${SITE_URL}${identity.avatar}`,
   jobTitle: "Full-Stack Developer",
   description: DESCRIPTION,
   knowsAbout: [
