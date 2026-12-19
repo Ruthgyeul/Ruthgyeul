@@ -1,42 +1,38 @@
-# ruthgyeul.xyz — portfolio site
+# ruthgyeul.xyz
 
-Personal portfolio for Jaeah Lee, built with **Next.js (App Router)**,
-**React 19** and **Tailwind CSS v4**, and self-hosted as a long-lived Node server (`next start`) at **ruthgyeul.xyz**.
+Personal site of Jaeah Lee, written as an API reference. It has two pages:
+
+- **`/`**: a short landing page with a headline, a live API console, headline
+  numbers, the areas I work in and a link to the reference.
+- **`/docs`**: the API reference. Each resource (profile, experience, projects,
+  awards, stack, education, github, contact) gets a section that pairs readable
+  documentation with the JSON the endpoint returns.
+
+The JSON on screen is not a mock. Every resource is also served at
+`/api/v1/<resource>`.
+
+Built with **Next.js (App Router)**, **React 19**, **Tailwind CSS v4** and
+**TypeScript**. Light and dark themes, responsive from 360px. Self-hosted as a
+long-lived Node server (`next start`).
 
 This lives inside the `Ruthgyeul/Ruthgyeul` GitHub profile repo, under `web/`.
 The profile `README.md` and `mainheader.png` at the repo root are unrelated to
-this site and are left untouched.
-
-## Why this stack
-
-- **Next.js server build** — run as a persistent Node process behind a reverse
-  proxy, managed by systemd (`DefaultWeb.service`). Every page is statically
-  prerendered at build time, so the server mostly serves cached HTML.
-- **Availability** — systemd keeps the service up (`Restart=always`); putting
-  Cloudflare in front adds edge caching + DDoS protection.
-- **Scalability** — prerendered pages are cheap to serve; the process can be
-  replicated behind the proxy, and a CDN absorbs read traffic.
-- **Sustainability** — all content lives in one file (`src/lib/content.ts`), so
-  updating the portfolio never requires touching layout code. Fonts are
-  self-hosted (no Google Fonts CDN dependency at runtime), and security headers
-  are set in `next.config.ts`.
+this site.
 
 ## Local development
 
 ```bash
 cd web
 npm install
-npm run dev      # http://localhost:3000
+npm run dev        # http://localhost:3000
 ```
-
-Other scripts:
 
 ```bash
 npm run build      # production build (.next)
-npm run start      # run the production server (next start) on $PORT (default 3000)
+npm run start      # production server on $PORT (default 3000)
 npm run typecheck  # tsc --noEmit
-npm run lint       # eslint . (flat config, eslint.config.mjs)
-npm test           # vitest unit tests (src/lib/*.test.ts)
+npm run lint       # eslint (flat config, eslint.config.mjs)
+npm test           # vitest unit tests (src/lib/**/*.test.ts)
 ```
 
 ## Project layout
@@ -45,57 +41,88 @@ npm test           # vitest unit tests (src/lib/*.test.ts)
 web/
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx          # <html>, metadata/SEO, self-hosted fonts (Inter, IBM Plex Mono)
-│   │   ├── page.tsx            # server component that composes the sections
-│   │   ├── not-found.tsx       # 404 page
-│   │   ├── error.tsx           # client error boundary → 500 page
-│   │   ├── api/github/route.ts # live GitHub data proxy (public repos only)
-│   │   ├── sitemap.ts          # /sitemap.xml
-│   │   └── globals.css         # Tailwind v4 design tokens + base styles
+│   │   ├── layout.tsx               # <html>, metadata, fonts, no-flash theme script
+│   │   ├── page.tsx                 # / landing
+│   │   ├── docs/page.tsx            # /docs API reference
+│   │   ├── api/v1/route.ts          # resource index
+│   │   ├── api/v1/[resource]/       # one static JSON endpoint per resource
+│   │   ├── api/github/route.ts      # live GitHub data (public repos only)
+│   │   ├── not-found.tsx, error.tsx # 404 / 500
+│   │   ├── sitemap.ts, opengraph-image.tsx, twitter-image.tsx
+│   │   └── globals.css              # design tokens (light/dark) + base styles
 │   ├── components/
-│   │   ├── sections/           # Hero, Skills, Experience, Projects, OpenSource, Awards, Education
-│   │   ├── github/             # stats, contribution graph, language bar, activity, repo card
-│   │   ├── ui/                 # Container, Section, Card, Chip, ButtonLink, icons, …
-│   │   ├── SiteHeader.tsx      # sticky header + mobile menu
-│   │   ├── SiteFooter.tsx      # contact section + footer
-│   │   └── CommandPalette.tsx  # ⌘K / Ctrl-K palette
-│   ├── hooks/                  # useGithubData, useCommandPalette, useActiveSection, …
+│   │   ├── landing/                 # Hero, ApiConsole, StatsRow, WorkAreas, DocsCallout
+│   │   ├── docs/                    # DocsNav, EndpointSection, resource sections
+│   │   ├── github/                  # stats, contribution graph, languages, activity, repos
+│   │   ├── layout/                  # TopNav, PageFooter, SkipLink
+│   │   ├── ui/                      # Container, Card, Chip, ButtonLink, CodePanel, icons, …
+│   │   ├── CommandPalette.tsx       # ⌘K / Ctrl-K palette
+│   │   └── ThemeToggle.tsx
+│   ├── hooks/                       # useTheme, useGithubData, useCommandPalette, …
 │   └── lib/
-│       ├── content.ts          # ← EDIT THIS to change any site copy/data
-│       ├── format.ts           # date / count / contribution label formatters
-│       ├── github.ts           # pure GitHub parsing + public-repo filtering
-│       ├── github-types.ts     # /api/github payload types (shared by route + client)
-│       ├── palette.ts          # command-palette items
-│       └── theme.ts            # runtime-only colors (heat shades, language dots)
-├── next.config.ts              # server config + security headers
-└── public/                     # favicon.svg, robots.txt
+│       ├── content.ts               # ← all site copy and data
+│       ├── api/resources.ts         # resource registry: payload builders for /api/v1 and /docs
+│       ├── api/preview.ts           # trims long payloads for on-page examples
+│       ├── json.ts                  # JSON tokenizer for syntax highlighting
+│       ├── stats.ts                 # landing numbers derived from content
+│       ├── github.ts                # GitHub parsing + public-repo filtering
+│       ├── theme-mode.ts            # theme storage key, resolver, init script
+│       ├── site.ts                  # canonical URL
+│       └── og.tsx                   # social card image
+├── next.config.ts                   # server config + security headers (CSP, HSTS, …)
+└── public/                          # favicon, icons, manifest, robots.txt
 ```
 
-### Updating content
+## Content
 
-Everything shown on the page is defined in
-[`src/lib/content.ts`](src/lib/content.ts) as plain English data: bio, skills,
-tools, projects, awards, experience, education, links, section headings and UI
-labels. Add an award, a role or a project by appending to the relevant array.
-No component changes are needed.
+Everything shown on the site comes from
+[`src/lib/content.ts`](src/lib/content.ts): profile, bio, skills, tools,
+projects, awards, experience, education, links, landing copy and UI labels. To
+add a project, award or role, append it to the matching array. No component
+changes are needed.
 
-- **Sections**: `navSections` drives the header, the mobile menu and the
-  command palette. To add a section, add an entry there, then add its component
-  to `src/app/page.tsx`.
-- **Projects**: only link **public** repositories or organizations. Private
+- **Resources**: [`src/lib/api/resources.ts`](src/lib/api/resources.ts) maps
+  content to API payloads. Each entry there becomes an `/api/v1` endpoint, a
+  `/docs` section, a command-palette entry and a link in the landing callout.
+- **Projects**: link only **public** repositories or organizations. Private
   repositories must never appear on the site.
 - **Live GitHub data**: `/api/github` lists public, non-fork repositories only.
   `selectPublicOwnedRepos` in `src/lib/github.ts` enforces this, so a future
   switch to an authenticated token cannot leak private repos.
 
-### Design system
+## API
 
-- Refined dark theme. Use the semantic tokens in `globals.css` (`bg`,
-  `surface`, `line`, `fg`, `fg-muted`, `brand`, `success`, …), never raw hex
-  values in components.
-- Build UI from the primitives in `src/components/ui/`.
-- Mobile first: every layout starts single-column and must not scroll
-  horizontally at 360px. Touch targets are at least 44px tall.
+All responses use `{ "success": true, "data": … }`.
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/v1` | Index of available resources |
+| `GET /api/v1/profile` | Name, role, focus, bio, school |
+| `GET /api/v1/experience` | Roles and communities |
+| `GET /api/v1/projects` | Personal and team projects |
+| `GET /api/v1/awards` | Hackathon results |
+| `GET /api/v1/stack` | Languages, frameworks, tools, learning |
+| `GET /api/v1/education` | Education and programs |
+| `GET /api/v1/contact` | Profiles and availability |
+| `GET /api/github` | Live GitHub stats, contributions, languages, activity and public repos (cached for 1h) |
+
+The `/api/v1` endpoints are generated at build time and served as static files.
+
+## Design system
+
+- Semantic color tokens live in `globals.css` (`bg`, `surface`, `line`, `fg`,
+  `fg-muted`, `brand`, `success`, `code-*`, `heat-*`, …), with light values on
+  `:root` and dark values on `:root[data-theme="dark"]`. Components use tokens,
+  never raw hex values.
+- The theme follows the system setting until the visitor picks one with the
+  toggle. That choice is stored in `localStorage` (`theme`). An inline script
+  sets `data-theme` before first paint, so the page never flashes the wrong
+  theme.
+- Code panels stay dark in both themes.
+- Type: IBM Plex Sans for text, IBM Plex Mono for code, both self-hosted via
+  `next/font`.
+- Mobile first: no horizontal scrolling at 360px, and touch targets at least
+  44px.
 
 ## Deploying (self-hosted)
 
@@ -115,12 +142,10 @@ Restart=always
 RestartSec=3
 ```
 
-> **Important:** `next start` needs a **server build**, not a static export.
-> `npm run build` must run and produce `.next/` before `npm run start`.
+> `next start` needs a **server build**, not a static export. Run
+> `npm run build` to produce `.next/` before `npm run start`.
 
-### Update the deployed site
-
-From the app directory on the server (`/home/ruthgyeul/Web/DefaultWeb/web`):
+To update the deployed site, run this from the app directory on the server:
 
 ```bash
 git pull
@@ -129,20 +154,17 @@ npm run build
 sudo systemctl restart DefaultWeb
 ```
 
-Check it came up cleanly:
-
 ```bash
 sudo systemctl status DefaultWeb
 sudo journalctl -u DefaultWeb.service -n 50 --no-pager
 ```
 
-The process listens on `PORT` (3000). Front it with your reverse proxy
-(nginx / Cloudflare) terminating TLS for `ruthgyeul.xyz` and proxying to
-`127.0.0.1:3000`. Only expose the proxy publicly — port 3000 does not need to be
-opened in the firewall.
+The process listens on `PORT` (3000). Front it with a reverse proxy (nginx /
+Cloudflare) that terminates TLS for `ruthgyeul.xyz` and proxies to
+`127.0.0.1:3000`. Only the proxy is exposed publicly.
 
-### CI
+## CI
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) lints, typechecks,
-tests and builds `web/` on every push/PR that touches it, so `main` always builds. It does
-not deploy — deployment happens on the server with the steps above.
+tests and builds `web/` on every push and pull request that touches it. It does
+not deploy. Deployment happens on the server with the steps above.
