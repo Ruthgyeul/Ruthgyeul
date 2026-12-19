@@ -1,5 +1,3 @@
-import { color } from "./theme";
-
 /**
  * All site content lives here.
  *
@@ -18,7 +16,6 @@ export const identity = {
   name: "Jaeah Lee",
   initials: "JL",
   githubHandle: "Ruthgyeul",
-  githubPath: "~/github.com/",
 } as const;
 
 export interface NavSection {
@@ -55,9 +52,6 @@ export const socials = [
 ] as const;
 
 export type SocialId = (typeof socials)[number]["id"];
-
-export const whoami =
-  "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
 
 /** Hero copy. */
 export const profile = {
@@ -108,9 +102,6 @@ export const sectionCopy = {
 
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
-
-export const statusLine =
-  "Currently active — Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador";
 
 export const mainSkills = [
   "JavaScript",
@@ -235,7 +226,6 @@ export const projects: Project[] = [
 
 export interface Award {
   date: string;
-  color: string;
   /** Name of the competition or event. */
   contest: string;
   /** Project or award title. */
@@ -249,14 +239,12 @@ export interface Award {
 export const awards: Award[] = [
   {
     date: "2025.03.25",
-    color: color.green,
     contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
   },
   {
     date: "2025.01",
-    color: color.accent,
     contest: "Korea Blockchain Academic Conference 2025",
     title: "GroovyBet",
     note: "Zetachain Award · Backend",
@@ -264,7 +252,6 @@ export const awards: Award[] = [
   },
   {
     date: "2024.11",
-    color: color.pink,
     contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
@@ -272,7 +259,6 @@ export const awards: Award[] = [
   },
   {
     date: "2023.08",
-    color: color.yellow,
     contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
@@ -285,7 +271,6 @@ export interface Experience {
   duration: string;
   /** Ongoing role — highlighted with a "Current" badge. */
   current: boolean;
-  color: string;
 }
 
 export const experience: Experience[] = [
@@ -294,64 +279,44 @@ export const experience: Experience[] = [
     role: "Tech Team FE",
     duration: "2025.03–2025.06",
     current: false,
-    color: color.muted,
   },
   {
     org: "Arbitrum",
     role: "Ambassador",
     duration: "2025.02–Present",
     current: true,
-    color: color.green,
   },
   {
     org: "Hyperbolic",
     role: "Ambassador",
     duration: "2025.02–Present",
     current: true,
-    color: color.green,
   },
   {
     org: "Blockchain Valley 6th",
     role: "Dev. Team Senior",
     duration: "2024.09–On hold",
     current: false,
-    color: color.muted,
   },
   {
     org: "2024 Alpaco Youth Digital Problem-Solving Project",
     role: "Advanced Program Mentor",
     duration: "2024.08–2024.11",
     current: false,
-    color: color.muted,
   },
   {
     org: "2024 INHA SW NET-ZERO Joint Hackathon",
     role: "Organizer",
     duration: "2024.07",
     current: false,
-    color: color.muted,
   },
   {
     org: "IGRUS (Inha Programming Club)",
     role: "Tech Team Member",
     duration: "2024.03–2024.08",
     current: false,
-    color: color.muted,
   },
 ];
-
-export const education = {
-  degree: {
-    title: "Computer Science and Engineering, '24",
-    note: "Undergraduate — Year 2",
-    tags: ["AWS", "Data Structure", "Algorithm", "Java"],
-  },
-  blockchainValley: {
-    title: "Development Team",
-    note: "Since 2024 (6th cohort, Senior)",
-    tags: ["Blockchain", "Web3", "Solidity", "dApp", "DAO", "DID"],
-  },
-} as const;
 
 export interface EducationEntry {
   org: string;
@@ -376,17 +341,13 @@ export const educationEntries: EducationEntry[] = [
   },
 ];
 
-/** UI label strings used across the dashboard. */
+/** Short UI strings used across the site. */
 export const labels = {
   available: "Available",
   availTip: "Average response time ~24h",
   mainStack: "Main Stack",
   tools: "Tools",
   learning: "Currently Learning",
-  awards: "Award Log",
-  inProgress: "In Progress",
-  changes: "Changes:",
-  experience: "Experience",
   current: "Current",
   personalProjects: "Personal",
   teamProjects: "Team",
@@ -399,29 +360,17 @@ export const labels = {
   statStars: "Total stars",
   viewProfile: "View GitHub profile",
   githubUnavailable: "Live GitHub data is temporarily unavailable.",
-  org: "Organization",
-  role: "Role",
-  duration: "Duration",
   contact: "Contact",
   contactTitle: "Get in touch",
   contactBody:
     "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
   builtWith: "Built with Next.js · Self-hosted",
   copyright: "© 2026 Jaeah Lee",
-  githubNote: "Live commit activity on",
-  githubLive: "Live activity on GitHub",
-  githubContribs: "contributions in the last year",
-  githubRepos: "public repos",
-  githubFollowers: "followers",
   repositories: "Public repositories",
-  reposLive: "Live from GitHub",
   recentActivity: "Recent Activity",
   languages: "Languages",
   currentStreak: "Current streak",
   longestStreak: "Longest streak",
-  totalStars: "Total stars",
   days: "days",
   archived: "archived",
-  fullStack: "Full-Stack Developer",
-  university: "Inha University",
 } as const satisfies Record<string, string>;
