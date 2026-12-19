@@ -22,42 +22,14 @@ import {
   whoami,
 } from "@/lib/content";
 import { contributionLabel, relativeTime, WEEKDAY_SHORT } from "@/lib/format";
-import type { GithubLanguage, GithubPayload, GithubRepo } from "@/lib/github-types";
+import type { GithubLanguage, GithubRepo } from "@/lib/github-types";
+import { useCountUp } from "@/hooks/useCountUp";
+import { useGithubData } from "@/hooks/useGithubData";
 
 const TYPE_SPEED_MS = 22;
 const BOOT_STEP_MS = 400;
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-/**
- * Animate an integer from 0 up to `target` once, on mount. Honors
- * prefers-reduced-motion (jumps straight to the value). setState only ever
- * happens inside rAF / a microtask, never synchronously in the effect body.
- */
-function useCountUp(target: number, duration = 900): number {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || target <= 0) {
-      queueMicrotask(() => setValue(target));
-      return;
-    }
-    let raf = 0;
-    let startTs = 0;
-    const step = (ts: number) => {
-      if (!startTs) startTs = ts;
-      const p = Math.min(1, (ts - startTs) / duration);
-      const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
-      setValue(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-  return value;
-}
 
 /** Renders a number that counts up to `value` when it first appears. */
 function CountUp({ value }: { value: number }) {
@@ -81,31 +53,7 @@ export default function Home() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
 
-  const [github, setGithub] = useState<GithubPayload | null>(null);
-  const [ghStatus, setGhStatus] = useState<"loading" | "ready" | "error">("loading");
-
-  // --- Live GitHub data (proxied server-side; see /api/github) ---------------
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/github")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: GithubPayload | null) => {
-        if (!alive) return;
-        if (d && d.ok && d.cells.length === 182) {
-          setGithub(d);
-          setGhStatus("ready");
-        } else {
-          setGhStatus("error"); // upstream returned, but not usable
-        }
-      })
-      .catch(() => {
-        // offline / upstream down — fall back to the generated grid
-        if (alive) setGhStatus("error");
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { data: github, status: ghStatus } = useGithubData();
 
   // --- Clock -----------------------------------------------------------------
   useEffect(() => {
