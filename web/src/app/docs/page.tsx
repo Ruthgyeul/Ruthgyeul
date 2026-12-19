@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DocsNav } from "@/components/docs/DocsNav";
 import { ResourceSections } from "@/components/docs/ResourceSections";
 import { PageFooter } from "@/components/layout/PageFooter";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { TopNav } from "@/components/layout/TopNav";
 import { Container } from "@/components/ui/Container";
 import { API_BASE, resources } from "@/lib/api/resources";
@@ -29,12 +30,7 @@ const paletteSections = resources.map((resource) => ({
 export default function DocsPage() {
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-bg focus:px-4 focus:py-2 focus:text-fg"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <TopNav current="docs" sections={paletteSections} width="wide" />
 
       <Container width="wide" className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
