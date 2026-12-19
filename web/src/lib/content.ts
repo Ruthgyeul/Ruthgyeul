@@ -26,32 +26,6 @@ export const sitePages = [
 
 export type SitePageId = (typeof sitePages)[number]["id"];
 
-export interface NavSection {
-  /** DOM id of the section; also its URL hash (#id). */
-  id: string;
-  label: string;
-  /** Whether the link is shown in the desktop header (all show in the mobile menu). */
-  inHeader: boolean;
-}
-
-/**
- * Page sections in display order. The header, the mobile menu and the command
- * palette are all generated from this list — add a section here once and it
- * becomes navigable everywhere.
- */
-export const navSections = [
-  { id: "about", label: "About", inHeader: false },
-  { id: "skills", label: "Skills", inHeader: true },
-  { id: "experience", label: "Experience", inHeader: true },
-  { id: "projects", label: "Projects", inHeader: true },
-  { id: "open-source", label: "Open Source", inHeader: true },
-  { id: "awards", label: "Awards", inHeader: true },
-  { id: "education", label: "Education", inHeader: true },
-  { id: "contact", label: "Contact", inHeader: false },
-] as const satisfies readonly NavSection[];
-
-export type SectionId = (typeof navSections)[number]["id"];
-
 /** Social profiles, in display order. `id` selects the matching brand icon. */
 export const socials = [
   { id: "github", label: "GitHub", handle: "Ruthgyeul", href: links.github },
@@ -116,45 +90,6 @@ export const workAreas: WorkArea[] = [
     tags: ["Next.js", "React", "TypeScript", "Tailwind"],
   },
 ];
-
-export interface SectionCopy {
-  eyebrow: string;
-  title: string;
-  description?: string;
-}
-
-/** Heading copy for each content section, keyed by section id. */
-export const sectionCopy = {
-  skills: {
-    eyebrow: "Skills",
-    title: "Tools I build with",
-    description: "Languages, frameworks and infrastructure I use day to day — and what I'm learning next.",
-  },
-  experience: {
-    eyebrow: "Experience",
-    title: "Roles and communities",
-    description: "Teams, developer communities and ambassador programs I have contributed to.",
-  },
-  projects: {
-    eyebrow: "Projects",
-    title: "Selected work",
-    description: "Personal and team projects with publicly available source code.",
-  },
-  "open-source": {
-    eyebrow: "Open Source",
-    title: "GitHub activity",
-    description: "Live contribution data and public repositories, refreshed hourly.",
-  },
-  awards: {
-    eyebrow: "Awards",
-    title: "Hackathons and recognition",
-    description: "Competition results across smart contracts, backend, frontend and cloud architecture.",
-  },
-  education: {
-    eyebrow: "Education",
-    title: "Education and programs",
-  },
-} as const satisfies Partial<Record<SectionId, SectionCopy>>;
 
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
@@ -426,9 +361,6 @@ export const errorCopy = {
 export const labels = {
   available: "Available",
   availTip: "Average response time ~24h",
-  mainStack: "Main Stack",
-  tools: "Tools",
-  learning: "Currently Learning",
   current: "Current",
   personalProjects: "Personal",
   teamProjects: "Team",
@@ -441,8 +373,6 @@ export const labels = {
   statStars: "Total stars",
   viewProfile: "View GitHub profile",
   githubUnavailable: "Live GitHub data is temporarily unavailable.",
-  contact: "Contact",
-  contactTitle: "Get in touch",
   contactBody:
     "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
   builtWith: "Built with Next.js · Self-hosted",
