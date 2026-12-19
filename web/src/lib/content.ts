@@ -392,6 +392,7 @@ export const labels = {
   teamProjects: "Team",
   repository: "Repository",
   liveSite: "Live",
+  viewEntry: "View project",
   org: "Organization",
   role: "Role",
   duration: "Duration",
