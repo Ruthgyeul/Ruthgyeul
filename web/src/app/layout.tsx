@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { identity } from "@/lib/content";
 import { toInlineScriptJson } from "@/lib/json";
 import { SITE_URL } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-mode";
@@ -115,7 +116,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Jaeah Lee",
   url: SITE_URL,
-  image: `${SITE_URL}/icons/512x512.png`,
+  image: `${SITE_URL}${identity.avatar}`,
   jobTitle: "Full-Stack Developer",
   description: DESCRIPTION,
   knowsAbout: [

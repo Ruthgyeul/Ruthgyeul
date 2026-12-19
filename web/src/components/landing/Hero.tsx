@@ -3,6 +3,7 @@ import { previewPayload } from "@/lib/api/preview";
 import { educationEntries, identity, labels, landing, links, profile } from "@/lib/content";
 import { SITE_HOST } from "@/lib/site";
 import { SocialIcon } from "../SocialIcon";
+import { Avatar } from "../ui/Avatar";
 import { ButtonLink } from "../ui/ButtonLink";
 import { Container } from "../ui/Container";
 import { ArrowRightIcon } from "../ui/icons";
@@ -28,12 +29,7 @@ export function Hero() {
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:gap-14">
         <div className="min-w-0">
           <p className="flex items-center gap-3 text-[15px] text-fg-muted">
-            <span
-              aria-hidden
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fg text-sm font-semibold text-bg"
-            >
-              {identity.initials}
-            </span>
+            <Avatar size={48} className="h-12 w-12" />
             <span>
               <span className="font-semibold text-fg">{identity.name}</span> · {profile.headline}
               {school && `, ${school}`}
