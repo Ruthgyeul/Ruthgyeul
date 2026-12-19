@@ -5,8 +5,10 @@ import {
   buildGrid,
   computeStreaks,
   parseContributionsHtml,
+  selectPublicOwnedRepos,
   type LangSlice,
 } from "@/lib/github";
+import type { GithubActivity, GithubPayload, GithubRepo } from "@/lib/github-types";
 
 /**
  * Real GitHub data, proxied server-side.
@@ -38,54 +40,6 @@ const GH_HEADERS = {
   accept: "application/vnd.github+json",
   "user-agent": "ruthgyeul-portfolio",
 } as const;
-
-interface Repo {
-  name: string;
-  description: string | null;
-  language: string | null;
-  stars: number;
-  url: string;
-  pushedAt: string;
-  archived: boolean;
-}
-
-interface RecentActivity {
-  repo: string;
-  branch: string;
-  message: string;
-  date: string;
-  url: string;
-}
-
-interface GithubPayload {
-  ok: boolean;
-  /** Heat levels (0..4) in row-major order (row = weekday, 26 columns). */
-  cells: number[];
-  /** Exact contribution counts aligned to `cells`. */
-  counts: number[];
-  /** ISO date per cell aligned to `cells` ("" for future/blank cells). */
-  dates: string[];
-  /** Month number labels aligned to the 26 columns ("" when unchanged). */
-  monthLabels: string[];
-  /** Contributions in the last year (as GitHub reports it). */
-  totalLastYear: number;
-  /** Contributions within the visible 26-week window. */
-  windowTotal: number;
-  publicRepos: number | null;
-  followers: number | null;
-  /** Total stargazers across all owned repos. */
-  totalStars: number;
-  /** Current / longest contribution streak in days. */
-  currentStreak: number;
-  longestStreak: number;
-  /** Top owned (non-fork) repositories, most notable first. */
-  repos: Repo[];
-  /** Primary-language distribution across owned repos. */
-  languages: LangSlice[];
-  /** Most recently pushed repos with their latest commit — real git activity. */
-  recent: RecentActivity[];
-  updatedAt: string;
-}
 
 async function fetchContributions() {
   const res = await fetch(
@@ -128,6 +82,8 @@ interface RawRepo {
   html_url: string;
   pushed_at: string;
   fork: boolean;
+  private: boolean;
+  visibility?: string;
   archived: boolean;
   default_branch: string;
 }
@@ -150,15 +106,15 @@ async function fetchLatestCommit(repo: string): Promise<{ message: string; date:
 }
 
 /**
- * Owned (non-fork) repos, shaped three ways: the most notable by stars for the
+ * Public, owned (non-fork) repos, shaped three ways: the most notable by stars for the
  * repo showcase, a primary-language distribution, and the most recently pushed
  * (with their latest commit) for the live "in progress" activity feed. The
- * special profile repo (named after the account) is skipped.
+ * special profile repo (named after the account) and private repos are skipped.
  */
 async function fetchRepos(): Promise<{
-  repos: Repo[];
+  repos: GithubRepo[];
   languages: LangSlice[];
-  recent: RecentActivity[];
+  recent: GithubActivity[];
   totalStars: number;
 }> {
   try {
@@ -168,9 +124,9 @@ async function fetchRepos(): Promise<{
     );
     if (!res.ok) return { repos: [], languages: [], recent: [], totalStars: 0 };
     const raw = (await res.json()) as RawRepo[];
-    const owned = raw.filter((r) => !r.fork && r.name !== identity.githubHandle);
+    const owned = selectPublicOwnedRepos(raw, identity.githubHandle);
 
-    const repos: Repo[] = [...owned]
+    const repos: GithubRepo[] = [...owned]
       .sort(
         (a, b) =>
           b.stargazers_count - a.stargazers_count ||
@@ -193,7 +149,7 @@ async function fetchRepos(): Promise<{
     // `owned` is already newest-pushed first (sort=pushed).
     const recentRepos = owned.slice(0, RECENT_LIMIT);
     const commits = await Promise.all(recentRepos.map((r) => fetchLatestCommit(r.name)));
-    const recent: RecentActivity[] = recentRepos.map((r, i) => ({
+    const recent: GithubActivity[] = recentRepos.map((r, i) => ({
       repo: r.name,
       branch: r.default_branch,
       message: commits[i]?.message ?? "",

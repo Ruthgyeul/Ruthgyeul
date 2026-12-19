@@ -200,3 +200,33 @@ export function aggregateLanguages(languages: Array<string | null>, limit = 6): 
   }
   return slices;
 }
+
+/** The subset of GitHub's REST repository fields the repo filter needs. */
+export interface RepoVisibility {
+  name: string;
+  fork: boolean;
+  private?: boolean;
+  visibility?: string;
+}
+
+/**
+ * Keep only repositories that are safe to show publicly: owned (not forks),
+ * public, and not the special profile repo named after the account.
+ *
+ * The unauthenticated API already returns public repos only; checking
+ * `private` / `visibility` here as well means a future switch to an
+ * authenticated token can never leak a private repository onto the page.
+ */
+export function selectPublicOwnedRepos<T extends RepoVisibility>(
+  repos: readonly T[],
+  profileRepoName: string,
+): T[] {
+  const profile = profileRepoName.toLowerCase();
+  return repos.filter(
+    (r) =>
+      !r.fork &&
+      r.private !== true &&
+      (r.visibility === undefined || r.visibility === "public") &&
+      r.name.toLowerCase() !== profile,
+  );
+}

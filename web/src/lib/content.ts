@@ -70,35 +70,135 @@ export const tools = [
 
 export const learning = ["PHP", "FastAPI", "Figma"] as const;
 
+export type ProjectScope = "personal" | "team";
+
+export interface Project {
+  name: string;
+  summary: string;
+  role: string;
+  stack: readonly string[];
+  /** Must point at a PUBLIC repository or organization — never a private one. */
+  repoUrl: string;
+  /** Optional live site or package page. */
+  liveUrl?: string;
+  scope: ProjectScope;
+}
+
+/**
+ * Curated projects. Every `repoUrl` was verified to be public; private
+ * repositories are intentionally left out of the portfolio.
+ */
+export const projects: Project[] = [
+  {
+    name: "ServerMonitor",
+    summary: "Web dashboard for real-time resource monitoring of self-hosted Ubuntu servers.",
+    role: "Developer",
+    stack: ["TypeScript", "Next.js", "Ubuntu"],
+    repoUrl: "https://github.com/Ruthgyeul/ServerMonitor",
+    scope: "personal",
+  },
+  {
+    name: "ServerDiscordBot",
+    summary: "Discord bot for monitoring and managing a home server from chat.",
+    role: "Developer",
+    stack: ["TypeScript", "discord.js"],
+    repoUrl: "https://github.com/Ruthgyeul/ServerDiscordBot",
+    scope: "personal",
+  },
+  {
+    name: "TTSDiscordBot",
+    summary: "Text-to-speech Discord bot that speaks in voice channels on your behalf.",
+    role: "Developer",
+    stack: ["TypeScript", "discord.js"],
+    repoUrl: "https://github.com/Ruthgyeul/TTSDiscordBot",
+    scope: "personal",
+  },
+  {
+    name: "stockprice-generator",
+    summary: "npm package that generates synthetic stock price series with random-walk and GBM models.",
+    role: "Developer",
+    stack: ["TypeScript", "npm"],
+    repoUrl: "https://github.com/Ruthgyeul/stockPriceGenerator",
+    liveUrl: "https://www.npmjs.com/package/stockprice-generator",
+    scope: "personal",
+  },
+  {
+    name: "GDGoC INHA Homepage",
+    summary: "Official website of the Google Developer Group on Campus at Inha University.",
+    role: "Frontend",
+    stack: ["TypeScript", "Next.js"],
+    repoUrl: "https://github.com/GDGoCINHA/24-2_GDGoC_Web",
+    liveUrl: "https://gdgocinha.com",
+    scope: "team",
+  },
+  {
+    name: "Solution Gallery",
+    summary: "Showcase gallery for GDGoC INHA Solution Challenge projects.",
+    role: "Frontend",
+    stack: ["TypeScript", "Next.js", "Supabase"],
+    repoUrl: "https://github.com/GDGoCINHA/Solution-Gallery",
+    liveUrl: "https://solution.gdgocinha.com",
+    scope: "team",
+  },
+  {
+    name: "IN!PICK",
+    summary: "AI service that matches students with graduate-school professors by research interest.",
+    role: "Frontend",
+    stack: ["JavaScript", "AWS Amplify"],
+    repoUrl: "https://github.com/2024-GDGoC-Iron",
+    scope: "team",
+  },
+  {
+    name: "GroovyBet",
+    summary: "Issue-betting platform with built-in risk management, backed by Solidity smart contracts.",
+    role: "Backend",
+    stack: ["TypeScript", "NestJS", "Next.js", "Solidity", "Hardhat"],
+    repoUrl: "https://github.com/KOBAC-GroovyBet/Package",
+    scope: "team",
+  },
+];
+
 export interface Award {
   date: string;
   color: string;
+  /** Name of the competition or event. */
+  contest: string;
+  /** Project or award title. */
   title: string;
+  /** Prize and the role played. */
   note: string;
+  /** Public repository or organization for the entry, when one exists. */
+  url?: string;
 }
 
 export const awards: Award[] = [
   {
     date: "2025.03.25",
     color: color.green,
+    contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
   },
   {
     date: "2025.01",
     color: color.accent,
+    contest: "Korea Blockchain Academic Conference 2025",
     title: "GroovyBet",
     note: "Zetachain Award · Backend",
+    url: "https://github.com/KOBAC-GroovyBet",
   },
   {
     date: "2024.11",
     color: color.pink,
+    contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
+    url: "https://github.com/2024-GDGoC-Iron",
   },
   {
     date: "2023.08",
     color: color.yellow,
+    contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
   },

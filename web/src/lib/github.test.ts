@@ -7,6 +7,7 @@ import {
   COLUMNS,
   computeStreaks,
   parseContributionsHtml,
+  selectPublicOwnedRepos,
 } from "./github";
 
 /** Build one GitHub-style contribution <td> with its paired <tool-tip>. */
@@ -176,5 +177,36 @@ describe("aggregateLanguages", () => {
   it("returns an empty array when there are no languages", () => {
     expect(aggregateLanguages([null, null])).toEqual([]);
     expect(aggregateLanguages([])).toEqual([]);
+  });
+});
+
+describe("selectPublicOwnedRepos", () => {
+  const repo = (name: string, extra: Partial<{ fork: boolean; private: boolean; visibility: string }> = {}) => ({
+    name,
+    fork: false,
+    ...extra,
+  });
+
+  it("keeps public, owned repositories", () => {
+    const result = selectPublicOwnedRepos([repo("ServerMonitor"), repo("TTSDiscordBot")], "Ruthgyeul");
+    expect(result.map((r) => r.name)).toEqual(["ServerMonitor", "TTSDiscordBot"]);
+  });
+
+  it("drops forks, private repos and non-public visibility", () => {
+    const result = selectPublicOwnedRepos(
+      [
+        repo("forked", { fork: true }),
+        repo("secret", { private: true }),
+        repo("internal", { visibility: "internal" }),
+        repo("shown", { visibility: "public" }),
+      ],
+      "Ruthgyeul",
+    );
+    expect(result.map((r) => r.name)).toEqual(["shown"]);
+  });
+
+  it("skips the profile repository regardless of letter case", () => {
+    const result = selectPublicOwnedRepos([repo("ruthgyeul"), repo("Ruthgyeul"), repo("web")], "Ruthgyeul");
+    expect(result.map((r) => r.name)).toEqual(["web"]);
   });
 });
