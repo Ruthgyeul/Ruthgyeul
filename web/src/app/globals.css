@@ -1,20 +1,42 @@
 /*
- * Global styles ported from the approved mockups.
- * Colors mirror src/lib/theme.ts (kept as the JS source of truth for
- * runtime-computed colors — contribution heat shades, per-language dots,
- * per-award accents — that can't be static Tailwind classes) and are mirrored
- * here as Tailwind v4 theme tokens so static color/spacing/breakpoint
- * utilities are available everywhere. The font family is injected by
- * next/font (self-hosted IBM Plex Mono) via the --font-mono variable set on
- * <html>, which this file's @theme block also exposes as `font-mono`.
+ * Global styles and Tailwind v4 design tokens.
+ *
+ * Two token groups live in the @theme block below:
+ *   1. Design-system tokens (surface / line / fg / brand / status) — use these
+ *      for all new UI.
+ *   2. Legacy terminal-theme tokens (bg-panel, card, pink, lime, …) — kept only
+ *      until the remaining old markup is replaced, then removed.
+ *
+ * Colors that must be computed at runtime (contribution heat shades, language
+ * dots) live in src/lib/theme.ts. Font families come from next/font (see
+ * src/app/layout.tsx) through the --font-inter / --font-plex-mono variables.
  */
 
 @import "tailwindcss";
 
 @theme {
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --color-bg: #0a0d13;
+  /* Design-system tokens */
+  --color-bg: #0b0d12;
+  --color-surface: #11141b;
+  --color-surface-raised: #171b24;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+  --color-fg: #e8eaef;
+  --color-fg-secondary: #c2c8d3;
+  --color-fg-muted: #949cad;
+  --color-fg-subtle: #6b7385;
+  --color-brand: #5b8def;
+  --color-brand-strong: #82a9f4;
+  --color-brand-soft: rgba(91, 141, 239, 0.12);
+  --color-success: #34c88a;
+  --color-success-soft: rgba(52, 200, 138, 0.12);
+  --color-warning: #f0b54a;
+  --color-danger: #f0626b;
+
+  /* Legacy terminal-theme tokens (to be removed) */
   --color-bg-panel: #0d1119;
   --color-card: #111621;
   --color-card-inset: #0d1119;
@@ -50,24 +72,28 @@ body {
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  line-height: 1.5;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-brand);
 }
 a:hover {
-  color: var(--color-accent-soft);
+  color: var(--color-brand-strong);
 }
 
 ::selection {
-  background: rgba(52, 211, 153, 0.3);
+  background: rgba(91, 141, 239, 0.35);
 }
 
 /* Visible keyboard focus for the custom-styled links/buttons/inputs. Only on
@@ -76,7 +102,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
   border-radius: 4px;
 }

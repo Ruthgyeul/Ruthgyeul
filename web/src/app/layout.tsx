@@ -1,17 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 /**
- * Self-hosted IBM Plex Mono. Bundling the font (rather than linking Google
- * Fonts at runtime) removes a third-party dependency from the critical path —
- * better availability and no layout shift.
+ * Self-hosted fonts. Bundling them (rather than linking Google Fonts at
+ * runtime) removes a third-party dependency from the critical path — better
+ * availability and no layout shift.
+ *
+ * - Inter: all UI and body copy.
+ * - IBM Plex Mono: small metadata only (dates, counts, keyboard hints).
  */
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
   display: "swap",
-  variable: "--font-mono",
+  variable: "--font-plex-mono",
 });
 
 const SITE_URL = "https://ruthgyeul.xyz";
@@ -130,7 +139,7 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0d13",
+  themeColor: "#0b0d12",
   width: "device-width",
   initialScale: 1,
 };
@@ -139,7 +148,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={plexMono.variable}>
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
       <body>
         <script
           type="application/ld+json"
