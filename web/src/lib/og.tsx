@@ -1,13 +1,16 @@
 import { ImageResponse } from "next/og";
-import { identity, profile } from "./content";
+import { API_BASE } from "./api/resources";
+import { identity, landing, profile } from "./content";
+import { SITE_HOST } from "./site";
 
 /**
  * Shared Open Graph / Twitter card image generator.
  *
  * Rendered by Next.js for the `opengraph-image` and `twitter-image` file
  * conventions, so the site ships a 1200×630 social preview without committing a
- * binary asset. Colors mirror the design tokens in src/app/globals.css (inline
- * values are required here: ImageResponse cannot read CSS variables).
+ * binary asset. Colors mirror the light theme and code tokens in
+ * src/app/globals.css (inline values are required here: ImageResponse cannot
+ * read CSS variables).
  */
 
 export const size = { width: 1200, height: 630 };
@@ -15,16 +18,28 @@ export const contentType = "image/png";
 export const alt = `${identity.name} — ${profile.headline}`;
 
 const OG_COLORS = {
-  bg: "#0b0d12",
-  surface: "#11141b",
-  line: "#232733",
-  fg: "#e8eaef",
-  muted: "#949cad",
-  brand: "#5b8def",
-  brandSoft: "#1b2a47",
+  bg: "#ffffff",
+  line: "#e6e8ec",
+  fg: "#1a1c21",
+  muted: "#5a5f6b",
+  codeBg: "#15171b",
+  codeFg: "#e8e9ec",
+  codeDim: "#8a909b",
+  codeKey: "#9cc4e8",
+  codeString: "#c9d69a",
+  success: "#6fcf97",
 } as const;
 
-const HIGHLIGHTED_STACK = ["TypeScript", "Next.js", "Solidity", "AWS", "Docker"];
+/** One `"key": "value"` line of the JSON preview. */
+function JsonLine({ name, value }: { name: string; value: string }) {
+  return (
+    <div style={{ display: "flex", paddingLeft: 28 }}>
+      <span style={{ color: OG_COLORS.codeKey }}>{`"${name}"`}</span>
+      <span style={{ color: OG_COLORS.codeFg }}>:&nbsp;</span>
+      <span style={{ color: OG_COLORS.codeString }}>{`"${value}"`}</span>
+    </div>
+  );
+}
 
 export function OgImage() {
   return new ImageResponse(
@@ -38,7 +53,7 @@ export function OgImage() {
           justifyContent: "space-between",
           background: OG_COLORS.bg,
           color: OG_COLORS.fg,
-          padding: "72px 80px",
+          padding: "64px 72px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -47,46 +62,45 @@ export function OgImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              width: 64,
-              height: 64,
-              borderRadius: 16,
-              background: OG_COLORS.brandSoft,
-              color: OG_COLORS.brand,
-              fontSize: 28,
+              width: 60,
+              height: 60,
+              borderRadius: 30,
+              background: OG_COLORS.fg,
+              color: OG_COLORS.bg,
+              fontSize: 24,
               fontWeight: 700,
             }}
           >
             {identity.initials}
           </div>
-          <div style={{ display: "flex", fontSize: 28, color: OG_COLORS.muted }}>ruthgyeul.xyz</div>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 600 }}>{identity.name}</div>
+          <div style={{ display: "flex", fontSize: 30, color: OG_COLORS.muted }}>{`· ${profile.headline}`}</div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
-            {identity.name}
-          </div>
-          <div style={{ display: "flex", fontSize: 38, color: OG_COLORS.muted }}>
-            {`${profile.headline} — ${profile.focus}`}
-          </div>
+        <div style={{ display: "flex", fontSize: 58, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1.12 }}>
+          {landing.headline}
         </div>
 
-        <div style={{ display: "flex", gap: 14 }}>
-          {HIGHLIGHTED_STACK.map((item) => (
-            <div
-              key={item}
-              style={{
-                display: "flex",
-                border: `1px solid ${OG_COLORS.line}`,
-                background: OG_COLORS.surface,
-                borderRadius: 10,
-                padding: "10px 20px",
-                fontSize: 24,
-                color: OG_COLORS.muted,
-              }}
-            >
-              {item}
-            </div>
-          ))}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+            background: OG_COLORS.codeBg,
+            borderRadius: 14,
+            padding: "22px 28px",
+            fontSize: 24,
+            fontFamily: "monospace",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", color: OG_COLORS.codeDim }}>
+            <span style={{ display: "flex" }}>{`GET ${SITE_HOST}${API_BASE}/profile`}</span>
+            <span style={{ display: "flex", color: OG_COLORS.success }}>200 OK</span>
+          </div>
+          <div style={{ display: "flex", color: OG_COLORS.codeFg }}>{"{"}</div>
+          <JsonLine name="name" value={identity.name} />
+          <JsonLine name="focus" value={profile.focus} />
+          <div style={{ display: "flex", color: OG_COLORS.codeFg }}>{"}"}</div>
         </div>
       </div>
     ),
