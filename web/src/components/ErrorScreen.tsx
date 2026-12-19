@@ -23,7 +23,7 @@ export function ErrorScreen({
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="border-b border-line">
         <Container className="flex h-16 items-center">
-          <Wordmark href="/" />
+          <Wordmark />
         </Container>
       </header>
 

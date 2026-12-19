@@ -44,7 +44,7 @@ export function TopNav({
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
         <Container width={width} className="flex h-16 items-center gap-2 sm:gap-3">
-          <Wordmark href="/" />
+          <Wordmark />
 
           <nav aria-label="Primary" className="ml-auto flex items-center sm:ml-4">
             <ul className="flex items-center gap-1">

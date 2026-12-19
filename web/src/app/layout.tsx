@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-mode";
 import "./globals.css";
 
@@ -25,7 +26,6 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
-const SITE_URL = "https://ruthgyeul.xyz";
 const TITLE = "Jaeah Lee — Full-Stack Developer";
 const DESCRIPTION =
   "Jaeah Lee — full-stack developer working across Web3, blockchain and cloud. Computer Science and Engineering at Inha University. Building production services, smart contracts and dApps.";
