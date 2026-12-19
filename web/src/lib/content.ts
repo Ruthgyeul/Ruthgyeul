@@ -72,6 +72,51 @@ export const profile = {
   currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
 } as const;
 
+/** Landing-page introduction. */
+export const landing = {
+  headline: "I write smart contracts, the backends around them, and run the servers they live on.",
+  subhead:
+    "Solidity on-chain, Node.js and Spring off-chain, Next.js in front — deployed on AWS, Cloudflare or my own hardware.",
+  primaryAction: "Read the full reference",
+  workTitle: "Where I work",
+  calloutTitle: "The rest is in the reference.",
+  calloutAction: "Open the reference",
+} as const;
+
+export interface WorkArea {
+  id: string;
+  /** Small uppercase label, e.g. "On-chain". */
+  layer: string;
+  title: string;
+  body: string;
+  tags: readonly string[];
+}
+
+/** The three layers I build in, shown on the landing page. */
+export const workAreas: WorkArea[] = [
+  {
+    id: "on-chain",
+    layer: "On-chain",
+    title: "Smart contracts & dApps",
+    body: "Solidity contracts, DAO and DID work with Blockchain Valley, and the hackathon project that took first place.",
+    tags: ["Solidity", "Web3", "dApp"],
+  },
+  {
+    id: "off-chain",
+    layer: "Off-chain",
+    title: "Backends & infrastructure",
+    body: "APIs in Node.js and Spring, shipped on AWS and Cloudflare, containerised with Docker and Kubernetes.",
+    tags: ["Node.js", "Spring", "AWS", "Docker", "K8s"],
+  },
+  {
+    id: "interface",
+    layer: "Interface",
+    title: "Web frontends",
+    body: "Next.js and React apps styled with Tailwind, including this site and GDGoC Inha's tech team work.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind"],
+  },
+];
+
 export interface SectionCopy {
   eyebrow: string;
   title: string;
@@ -243,6 +288,8 @@ export interface Award {
   title: string;
   /** Prize and the role played. */
   note: string;
+  /** Final placement when the award has one (1 = first place). */
+  rank?: number;
   /** Public repository or organization for the entry, when one exists. */
   url?: string;
 }
@@ -253,6 +300,7 @@ export const awards: Award[] = [
     contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
+    rank: 1,
   },
   {
     date: "2025.01",
@@ -266,6 +314,7 @@ export const awards: Award[] = [
     contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
+    rank: 2,
     url: "https://github.com/2024-GDGoC-Iron",
   },
   {
@@ -273,6 +322,7 @@ export const awards: Award[] = [
     contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
+    rank: 2,
   },
 ];
 
