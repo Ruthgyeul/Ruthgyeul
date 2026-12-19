@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { API_BASE } from "./api/resources";
 import { identity, landing, profile } from "./content";
@@ -30,6 +32,12 @@ const OG_COLORS = {
   success: "#6fcf97",
 } as const;
 
+/** The profile picture as a data URL (ImageResponse cannot fetch relative paths). */
+function avatarDataUrl(): string {
+  const bytes = readFileSync(join(process.cwd(), "public", identity.avatar));
+  return `data:image/jpeg;base64,${bytes.toString("base64")}`;
+}
+
 /** One `"key": "value"` line of the JSON preview. */
 function JsonLine({ name, value }: { name: string; value: string }) {
   return (
@@ -57,22 +65,8 @@ export function OgImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 60,
-              height: 60,
-              borderRadius: 30,
-              background: OG_COLORS.fg,
-              color: OG_COLORS.bg,
-              fontSize: 24,
-              fontWeight: 700,
-            }}
-          >
-            {identity.initials}
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img> only */}
+          <img src={avatarDataUrl()} alt="" width={60} height={60} style={{ borderRadius: 30 }} />
           <div style={{ display: "flex", fontSize: 30, fontWeight: 600 }}>{identity.name}</div>
           <div style={{ display: "flex", fontSize: 30, color: OG_COLORS.muted }}>{`· ${profile.headline}`}</div>
         </div>
