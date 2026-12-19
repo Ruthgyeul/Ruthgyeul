@@ -413,7 +413,7 @@ export const labels = {
   githubContribs: "contributions in the last year",
   githubRepos: "public repos",
   githubFollowers: "followers",
-  repositories: "Repositories",
+  repositories: "Public repositories",
   reposLive: "Live from GitHub",
   recentActivity: "Recent Activity",
   languages: "Languages",
