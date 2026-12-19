@@ -161,32 +161,44 @@ export const projects: Project[] = [
 export interface Award {
   date: string;
   color: string;
+  /** Name of the competition or event. */
+  contest: string;
+  /** Project or award title. */
   title: string;
+  /** Prize and the role played. */
   note: string;
+  /** Public repository or organization for the entry, when one exists. */
+  url?: string;
 }
 
 export const awards: Award[] = [
   {
     date: "2025.03.25",
     color: color.green,
+    contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
   },
   {
     date: "2025.01",
     color: color.accent,
+    contest: "Korea Blockchain Academic Conference 2025",
     title: "GroovyBet",
     note: "Zetachain Award · Backend",
+    url: "https://github.com/KOBAC-GroovyBet",
   },
   {
     date: "2024.11",
     color: color.pink,
+    contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
+    url: "https://github.com/2024-GDGoC-Iron",
   },
   {
     date: "2023.08",
     color: color.yellow,
+    contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
   },
