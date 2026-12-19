@@ -5,6 +5,7 @@ import {
   buildGrid,
   computeStreaks,
   parseContributionsHtml,
+  selectPublicOwnedRepos,
   type LangSlice,
 } from "@/lib/github";
 import type { GithubActivity, GithubPayload, GithubRepo } from "@/lib/github-types";
@@ -81,6 +82,8 @@ interface RawRepo {
   html_url: string;
   pushed_at: string;
   fork: boolean;
+  private: boolean;
+  visibility?: string;
   archived: boolean;
   default_branch: string;
 }
@@ -103,10 +106,10 @@ async function fetchLatestCommit(repo: string): Promise<{ message: string; date:
 }
 
 /**
- * Owned (non-fork) repos, shaped three ways: the most notable by stars for the
+ * Public, owned (non-fork) repos, shaped three ways: the most notable by stars for the
  * repo showcase, a primary-language distribution, and the most recently pushed
  * (with their latest commit) for the live "in progress" activity feed. The
- * special profile repo (named after the account) is skipped.
+ * special profile repo (named after the account) and private repos are skipped.
  */
 async function fetchRepos(): Promise<{
   repos: GithubRepo[];
@@ -121,7 +124,7 @@ async function fetchRepos(): Promise<{
     );
     if (!res.ok) return { repos: [], languages: [], recent: [], totalStars: 0 };
     const raw = (await res.json()) as RawRepo[];
-    const owned = raw.filter((r) => !r.fork && r.name !== identity.githubHandle);
+    const owned = selectPublicOwnedRepos(raw, identity.githubHandle);
 
     const repos: GithubRepo[] = [...owned]
       .sort(
