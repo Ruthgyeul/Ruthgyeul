@@ -18,6 +18,14 @@ export const identity = {
   githubHandle: "Ruthgyeul",
 } as const;
 
+/** Top-level pages, in header order. */
+export const sitePages = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "docs", label: "Docs", href: "/docs" },
+] as const;
+
+export type SitePageId = (typeof sitePages)[number]["id"];
+
 export interface NavSection {
   /** DOM id of the section; also its URL hash (#id). */
   id: string;
