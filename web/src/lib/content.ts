@@ -387,6 +387,7 @@ export const labels = {
   inProgress: "In Progress",
   changes: "Changes:",
   experience: "Experience",
+  current: "Current",
   org: "Organization",
   role: "Role",
   duration: "Duration",
