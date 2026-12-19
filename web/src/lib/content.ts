@@ -59,6 +59,53 @@ export type SocialId = (typeof socials)[number]["id"];
 export const whoami =
   "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
 
+/** Hero copy. */
+export const profile = {
+  headline: "Full-Stack Developer",
+  focus: "Web3 · Blockchain · Cloud",
+  availability: "Available for new opportunities",
+  currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
+} as const;
+
+export interface SectionCopy {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}
+
+/** Heading copy for each content section, keyed by section id. */
+export const sectionCopy = {
+  skills: {
+    eyebrow: "Skills",
+    title: "Tools I build with",
+    description: "Languages, frameworks and infrastructure I use day to day — and what I'm learning next.",
+  },
+  experience: {
+    eyebrow: "Experience",
+    title: "Roles and communities",
+    description: "Teams, developer communities and ambassador programs I have contributed to.",
+  },
+  projects: {
+    eyebrow: "Projects",
+    title: "Selected work",
+    description: "Personal and team projects with publicly available source code.",
+  },
+  "open-source": {
+    eyebrow: "Open Source",
+    title: "GitHub activity",
+    description: "Live contribution data and public repositories, refreshed hourly.",
+  },
+  awards: {
+    eyebrow: "Awards",
+    title: "Hackathons and recognition",
+    description: "Competition results across smart contracts, backend, frontend and cloud architecture.",
+  },
+  education: {
+    eyebrow: "Education",
+    title: "Education and programs",
+  },
+} as const satisfies Partial<Record<SectionId, SectionCopy>>;
+
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
 
@@ -236,6 +283,8 @@ export interface Experience {
   org: string;
   role: string;
   duration: string;
+  /** Ongoing role — highlighted with a "Current" badge. */
+  current: boolean;
   color: string;
 }
 
@@ -244,42 +293,49 @@ export const experience: Experience[] = [
     org: "GDGoC at Inha: Core Member",
     role: "Tech Team FE",
     duration: "2025.03–2025.06",
+    current: false,
     color: color.muted,
   },
   {
     org: "Arbitrum",
     role: "Ambassador",
     duration: "2025.02–Present",
+    current: true,
     color: color.green,
   },
   {
     org: "Hyperbolic",
     role: "Ambassador",
     duration: "2025.02–Present",
+    current: true,
     color: color.green,
   },
   {
     org: "Blockchain Valley 6th",
     role: "Dev. Team Senior",
     duration: "2024.09–On hold",
+    current: false,
     color: color.muted,
   },
   {
     org: "2024 Alpaco Youth Digital Problem-Solving Project",
     role: "Advanced Program Mentor",
     duration: "2024.08–2024.11",
+    current: false,
     color: color.muted,
   },
   {
     org: "2024 INHA SW NET-ZERO Joint Hackathon",
     role: "Organizer",
     duration: "2024.07",
+    current: false,
     color: color.muted,
   },
   {
     org: "IGRUS (Inha Programming Club)",
     role: "Tech Team Member",
     duration: "2024.03–2024.08",
+    current: false,
     color: color.muted,
   },
 ];
@@ -296,6 +352,29 @@ export const education = {
     tags: ["Blockchain", "Web3", "Solidity", "dApp", "DAO", "DID"],
   },
 } as const;
+
+export interface EducationEntry {
+  org: string;
+  title: string;
+  note: string;
+  tags: readonly string[];
+}
+
+/** Degree and long-running programs, most important first. */
+export const educationEntries: EducationEntry[] = [
+  {
+    org: "Inha University",
+    title: "B.S. Computer Science and Engineering ('24)",
+    note: "Undergraduate — Year 2",
+    tags: ["AWS", "Data Structure", "Algorithm", "Java"],
+  },
+  {
+    org: "Blockchain Valley 6th",
+    title: "Development Team",
+    note: "Since 2024 (6th cohort, Senior)",
+    tags: ["Blockchain", "Web3", "Solidity", "dApp", "DAO", "DID"],
+  },
+];
 
 /** UI label strings used across the dashboard. */
 export const labels = {
