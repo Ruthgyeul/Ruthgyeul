@@ -21,15 +21,43 @@ export const identity = {
   githubPath: "~/github.com/",
 } as const;
 
+export interface NavSection {
+  /** DOM id of the section; also its URL hash (#id). */
+  id: string;
+  label: string;
+  /** Whether the link is shown in the desktop header (all show in the mobile menu). */
+  inHeader: boolean;
+}
+
+/**
+ * Page sections in display order. The header, the mobile menu and the command
+ * palette are all generated from this list — add a section here once and it
+ * becomes navigable everywhere.
+ */
+export const navSections = [
+  { id: "about", label: "About", inHeader: false },
+  { id: "skills", label: "Skills", inHeader: true },
+  { id: "experience", label: "Experience", inHeader: true },
+  { id: "projects", label: "Projects", inHeader: true },
+  { id: "open-source", label: "Open Source", inHeader: true },
+  { id: "awards", label: "Awards", inHeader: true },
+  { id: "education", label: "Education", inHeader: true },
+  { id: "contact", label: "Contact", inHeader: false },
+] as const satisfies readonly NavSection[];
+
+export type SectionId = (typeof navSections)[number]["id"];
+
+/** Social profiles, in display order. `id` selects the matching brand icon. */
+export const socials = [
+  { id: "github", label: "GitHub", handle: "Ruthgyeul", href: links.github },
+  { id: "linkedin", label: "LinkedIn", handle: "leejaeah", href: links.linkedin },
+  { id: "instagram", label: "Instagram", handle: "jae.__.ah", href: links.instagram },
+] as const;
+
+export type SocialId = (typeof socials)[number]["id"];
+
 export const whoami =
   "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
-
-export const bootLines = [
-  "Initializing kernel...",
-  "Loading modules...",
-  "Mounting portfolio.fs...",
-  "Ready.",
-];
 
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
@@ -284,6 +312,10 @@ export const labels = {
   role: "Role",
   duration: "Duration",
   contact: "Contact",
+  contactTitle: "Get in touch",
+  contactBody:
+    "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
+  builtWith: "Built with Next.js · Self-hosted",
   copyright: "© 2026 Jaeah Lee",
   githubNote: "Live commit activity on",
   githubLive: "Live activity on GitHub",
@@ -301,5 +333,4 @@ export const labels = {
   archived: "archived",
   fullStack: "Full-Stack Developer",
   university: "Inha University",
-  palettePlaceholder: "Search a place or action...",
 } as const satisfies Record<string, string>;
