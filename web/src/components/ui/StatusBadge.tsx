@@ -5,7 +5,7 @@ export type StatusTone = "success" | "neutral";
 
 const toneClass: Record<StatusTone, { pill: string; dot: string }> = {
   success: { pill: "bg-success-soft text-success", dot: "bg-success" },
-  neutral: { pill: "bg-white/[0.05] text-fg-muted", dot: "bg-fg-subtle" },
+  neutral: { pill: "bg-surface-raised text-fg-muted", dot: "bg-fg-subtle" },
 };
 
 /** Pill with a leading status dot, e.g. "Available for opportunities". */

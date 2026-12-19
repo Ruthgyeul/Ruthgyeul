@@ -4,7 +4,7 @@ import { cn } from "./cn";
 export type ChipVariant = "solid" | "outline" | "dashed" | "brand";
 
 const variantClass: Record<ChipVariant, string> = {
-  solid: "border-transparent bg-white/[0.05] text-fg-secondary",
+  solid: "border-transparent bg-surface-raised text-fg-secondary",
   outline: "border-line text-fg-muted",
   dashed: "border-dashed border-line-strong text-fg-muted",
   brand: "border-transparent bg-brand-soft text-brand-strong",

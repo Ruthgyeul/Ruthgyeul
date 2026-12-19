@@ -59,14 +59,14 @@ export function CommandPalette({ items, onClose }: { items: readonly PaletteItem
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-overlay px-4 pt-[12vh] backdrop-blur-sm"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-line-strong bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
+        className="w-full max-w-lg overflow-hidden rounded-xl border border-line-strong bg-bg shadow-raised"
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
           <SearchIcon size={18} className="shrink-0 text-fg-subtle" />
@@ -111,7 +111,7 @@ export function CommandPalette({ items, onClose }: { items: readonly PaletteItem
                     {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className={cn(
                       "flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm text-fg no-underline",
-                      isActive && "bg-white/[0.06] text-fg",
+                      isActive && "bg-surface-raised text-fg",
                     )}
                   >
                     <span className="truncate">{item.label}</span>

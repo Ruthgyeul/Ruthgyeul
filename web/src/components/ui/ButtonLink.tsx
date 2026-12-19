@@ -4,9 +4,9 @@ import { cn } from "./cn";
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 
 const variantClass: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-strong hover:text-white",
-  secondary: "border border-line-strong bg-white/[0.03] text-fg hover:bg-white/[0.07] hover:text-fg",
-  ghost: "text-fg-muted hover:bg-white/[0.05] hover:text-fg",
+  primary: "bg-fg text-bg hover:bg-fg/85 hover:text-bg",
+  secondary: "border border-line-strong bg-bg text-fg hover:bg-surface hover:text-fg",
+  ghost: "text-fg-muted hover:bg-surface hover:text-fg",
 };
 
 /**

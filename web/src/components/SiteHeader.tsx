@@ -7,6 +7,7 @@ import { navSections, socials } from "@/lib/content";
 import { cn } from "./ui/cn";
 import { Container } from "./ui/Container";
 import { SocialIcon } from "./SocialIcon";
+import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 import { CloseIcon, MenuIcon, SearchIcon } from "./ui/icons";
 
@@ -88,9 +89,10 @@ export function SiteHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
                 ⌘K
               </kbd>
             </button>
+            <ThemeToggle />
             <a
               href="#contact"
-              className="hidden h-11 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white no-underline transition-colors hover:bg-brand-strong hover:text-white md:inline-flex"
+              className="hidden h-11 items-center rounded-lg bg-fg px-4 text-sm font-medium text-bg no-underline transition-colors hover:bg-fg/85 hover:text-bg md:inline-flex"
             >
               Contact
             </a>
