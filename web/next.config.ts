@@ -35,6 +35,8 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
+  "frame-src 'none'",
+  "worker-src 'none'",
   "form-action 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
@@ -74,7 +76,7 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
           {
             key: "Permissions-Policy",
-            value: "geolocation=(), camera=(), microphone=()",
+            value: "geolocation=(), camera=(), microphone=(), payment=(), usb=(), browsing-topics=()",
           },
           {
             key: "Strict-Transport-Security",
