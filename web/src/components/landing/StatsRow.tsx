@@ -1,0 +1,26 @@
+import { awards, learning, mainSkills, projects, tools } from "@/lib/content";
+import { deriveStats } from "@/lib/stats";
+import { Container } from "../ui/Container";
+
+const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning });
+
+/** Headline numbers derived from content (see lib/stats.ts). */
+export function StatsRow() {
+  return (
+    <section aria-label="Highlights" className="pb-14 sm:pb-20">
+      <Container>
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
+          {stats.map((stat) => (
+            <li key={stat.label} className="min-w-0 border-t-2 border-fg pt-4">
+              <p className="text-[clamp(2rem,5vw,2.75rem)] font-semibold leading-none tracking-tight text-fg tabular-nums">
+                {stat.value}
+              </p>
+              <p className="mt-3 text-sm font-semibold text-fg">{stat.label}</p>
+              <p className="mt-1 text-sm leading-relaxed text-fg-muted">{stat.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  );
+}

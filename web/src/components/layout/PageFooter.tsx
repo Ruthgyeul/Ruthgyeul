@@ -11,9 +11,9 @@ export function PageFooter({ width }: { width?: ContainerWidth }) {
         className="flex flex-col gap-4 py-8 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between"
       >
         <span className="font-mono">{labels.copyright}</span>
-        <div className="flex items-center gap-4">
-          <span className="font-mono">{labels.builtWith}</span>
-          <ul className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <span className="whitespace-nowrap font-mono">{labels.builtWith}</span>
+          <ul className="-mx-3 flex items-center gap-1 sm:mx-0">
             {socials.map((social) => (
               <li key={social.id}>
                 <a

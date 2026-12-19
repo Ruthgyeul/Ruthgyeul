@@ -26,32 +26,6 @@ export const sitePages = [
 
 export type SitePageId = (typeof sitePages)[number]["id"];
 
-export interface NavSection {
-  /** DOM id of the section; also its URL hash (#id). */
-  id: string;
-  label: string;
-  /** Whether the link is shown in the desktop header (all show in the mobile menu). */
-  inHeader: boolean;
-}
-
-/**
- * Page sections in display order. The header, the mobile menu and the command
- * palette are all generated from this list — add a section here once and it
- * becomes navigable everywhere.
- */
-export const navSections = [
-  { id: "about", label: "About", inHeader: false },
-  { id: "skills", label: "Skills", inHeader: true },
-  { id: "experience", label: "Experience", inHeader: true },
-  { id: "projects", label: "Projects", inHeader: true },
-  { id: "open-source", label: "Open Source", inHeader: true },
-  { id: "awards", label: "Awards", inHeader: true },
-  { id: "education", label: "Education", inHeader: true },
-  { id: "contact", label: "Contact", inHeader: false },
-] as const satisfies readonly NavSection[];
-
-export type SectionId = (typeof navSections)[number]["id"];
-
 /** Social profiles, in display order. `id` selects the matching brand icon. */
 export const socials = [
   { id: "github", label: "GitHub", handle: "Ruthgyeul", href: links.github },
@@ -72,44 +46,50 @@ export const profile = {
   currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
 } as const;
 
-export interface SectionCopy {
-  eyebrow: string;
+/** Landing-page introduction. */
+export const landing = {
+  headline: "I write smart contracts, the backends around them, and run the servers they live on.",
+  subhead:
+    "Solidity on-chain, Node.js and Spring off-chain, Next.js in front — deployed on AWS, Cloudflare or my own hardware.",
+  primaryAction: "Read the full reference",
+  workTitle: "Where I work",
+  calloutTitle: "The rest is in the reference.",
+  calloutAction: "Open the reference",
+} as const;
+
+export interface WorkArea {
+  id: string;
+  /** Small uppercase label, e.g. "On-chain". */
+  layer: string;
   title: string;
-  description?: string;
+  body: string;
+  tags: readonly string[];
 }
 
-/** Heading copy for each content section, keyed by section id. */
-export const sectionCopy = {
-  skills: {
-    eyebrow: "Skills",
-    title: "Tools I build with",
-    description: "Languages, frameworks and infrastructure I use day to day — and what I'm learning next.",
+/** The three layers I build in, shown on the landing page. */
+export const workAreas: WorkArea[] = [
+  {
+    id: "on-chain",
+    layer: "On-chain",
+    title: "Smart contracts & dApps",
+    body: "Solidity contracts, DAO and DID work with Blockchain Valley, and the hackathon project that took first place.",
+    tags: ["Solidity", "Web3", "dApp"],
   },
-  experience: {
-    eyebrow: "Experience",
-    title: "Roles and communities",
-    description: "Teams, developer communities and ambassador programs I have contributed to.",
+  {
+    id: "off-chain",
+    layer: "Off-chain",
+    title: "Backends & infrastructure",
+    body: "APIs in Node.js and Spring, shipped on AWS and Cloudflare, containerised with Docker and Kubernetes.",
+    tags: ["Node.js", "Spring", "AWS", "Docker", "K8s"],
   },
-  projects: {
-    eyebrow: "Projects",
-    title: "Selected work",
-    description: "Personal and team projects with publicly available source code.",
+  {
+    id: "interface",
+    layer: "Interface",
+    title: "Web frontends",
+    body: "Next.js and React apps styled with Tailwind, including this site and GDGoC Inha's tech team work.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind"],
   },
-  "open-source": {
-    eyebrow: "Open Source",
-    title: "GitHub activity",
-    description: "Live contribution data and public repositories, refreshed hourly.",
-  },
-  awards: {
-    eyebrow: "Awards",
-    title: "Hackathons and recognition",
-    description: "Competition results across smart contracts, backend, frontend and cloud architecture.",
-  },
-  education: {
-    eyebrow: "Education",
-    title: "Education and programs",
-  },
-} as const satisfies Partial<Record<SectionId, SectionCopy>>;
+];
 
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
@@ -243,6 +223,8 @@ export interface Award {
   title: string;
   /** Prize and the role played. */
   note: string;
+  /** Final placement when the award has one (1 = first place). */
+  rank?: number;
   /** Public repository or organization for the entry, when one exists. */
   url?: string;
 }
@@ -253,6 +235,7 @@ export const awards: Award[] = [
     contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
+    rank: 1,
   },
   {
     date: "2025.01",
@@ -266,6 +249,7 @@ export const awards: Award[] = [
     contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
+    rank: 2,
     url: "https://github.com/2024-GDGoC-Iron",
   },
   {
@@ -273,6 +257,7 @@ export const awards: Award[] = [
     contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
+    rank: 2,
   },
 ];
 
@@ -376,9 +361,6 @@ export const errorCopy = {
 export const labels = {
   available: "Available",
   availTip: "Average response time ~24h",
-  mainStack: "Main Stack",
-  tools: "Tools",
-  learning: "Currently Learning",
   current: "Current",
   personalProjects: "Personal",
   teamProjects: "Team",
@@ -391,8 +373,6 @@ export const labels = {
   statStars: "Total stars",
   viewProfile: "View GitHub profile",
   githubUnavailable: "Live GitHub data is temporarily unavailable.",
-  contact: "Contact",
-  contactTitle: "Get in touch",
   contactBody:
     "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
   builtWith: "Built with Next.js · Self-hosted",
