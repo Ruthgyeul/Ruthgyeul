@@ -21,6 +21,41 @@ export const identity = {
   githubPath: "~/github.com/",
 } as const;
 
+export interface NavSection {
+  /** DOM id of the section; also its URL hash (#id). */
+  id: string;
+  label: string;
+  /** Whether the link is shown in the desktop header (all show in the mobile menu). */
+  inHeader: boolean;
+}
+
+/**
+ * Page sections in display order. The header, the mobile menu and the command
+ * palette are all generated from this list — add a section here once and it
+ * becomes navigable everywhere.
+ */
+export const navSections = [
+  { id: "about", label: "About", inHeader: false },
+  { id: "skills", label: "Skills", inHeader: true },
+  { id: "experience", label: "Experience", inHeader: true },
+  { id: "projects", label: "Projects", inHeader: true },
+  { id: "open-source", label: "Open Source", inHeader: true },
+  { id: "awards", label: "Awards", inHeader: true },
+  { id: "education", label: "Education", inHeader: true },
+  { id: "contact", label: "Contact", inHeader: false },
+] as const satisfies readonly NavSection[];
+
+export type SectionId = (typeof navSections)[number]["id"];
+
+/** Social profiles, in display order. `id` selects the matching brand icon. */
+export const socials = [
+  { id: "github", label: "GitHub", handle: "Ruthgyeul", href: links.github },
+  { id: "linkedin", label: "LinkedIn", handle: "leejaeah", href: links.linkedin },
+  { id: "instagram", label: "Instagram", handle: "jae.__.ah", href: links.instagram },
+] as const;
+
+export type SocialId = (typeof socials)[number]["id"];
+
 export const whoami =
   "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
 
