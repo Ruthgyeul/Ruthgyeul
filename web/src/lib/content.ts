@@ -1,5 +1,3 @@
-import { color } from "./theme";
-
 /**
  * All site content lives here.
  *
@@ -18,7 +16,6 @@ export const identity = {
   name: "Jaeah Lee",
   initials: "JL",
   githubHandle: "Ruthgyeul",
-  githubPath: "~/github.com/",
 } as const;
 
 export interface NavSection {
@@ -56,14 +53,55 @@ export const socials = [
 
 export type SocialId = (typeof socials)[number]["id"];
 
-export const whoami =
-  "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
+/** Hero copy. */
+export const profile = {
+  headline: "Full-Stack Developer",
+  focus: "Web3 · Blockchain · Cloud",
+  availability: "Available for new opportunities",
+  currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
+} as const;
+
+export interface SectionCopy {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}
+
+/** Heading copy for each content section, keyed by section id. */
+export const sectionCopy = {
+  skills: {
+    eyebrow: "Skills",
+    title: "Tools I build with",
+    description: "Languages, frameworks and infrastructure I use day to day — and what I'm learning next.",
+  },
+  experience: {
+    eyebrow: "Experience",
+    title: "Roles and communities",
+    description: "Teams, developer communities and ambassador programs I have contributed to.",
+  },
+  projects: {
+    eyebrow: "Projects",
+    title: "Selected work",
+    description: "Personal and team projects with publicly available source code.",
+  },
+  "open-source": {
+    eyebrow: "Open Source",
+    title: "GitHub activity",
+    description: "Live contribution data and public repositories, refreshed hourly.",
+  },
+  awards: {
+    eyebrow: "Awards",
+    title: "Hackathons and recognition",
+    description: "Competition results across smart contracts, backend, frontend and cloud architecture.",
+  },
+  education: {
+    eyebrow: "Education",
+    title: "Education and programs",
+  },
+} as const satisfies Partial<Record<SectionId, SectionCopy>>;
 
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
-
-export const statusLine =
-  "Currently active — Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador";
 
 export const mainSkills = [
   "JavaScript",
@@ -188,7 +226,6 @@ export const projects: Project[] = [
 
 export interface Award {
   date: string;
-  color: string;
   /** Name of the competition or event. */
   contest: string;
   /** Project or award title. */
@@ -202,14 +239,12 @@ export interface Award {
 export const awards: Award[] = [
   {
     date: "2025.03.25",
-    color: color.green,
     contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
   },
   {
     date: "2025.01",
-    color: color.accent,
     contest: "Korea Blockchain Academic Conference 2025",
     title: "GroovyBet",
     note: "Zetachain Award · Backend",
@@ -217,7 +252,6 @@ export const awards: Award[] = [
   },
   {
     date: "2024.11",
-    color: color.pink,
     contest: "GDGoC Project Marathon 2nd",
     title: "IN!PICK",
     note: "Excellence Award (2nd) · Frontend",
@@ -225,7 +259,6 @@ export const awards: Award[] = [
   },
   {
     date: "2023.08",
-    color: color.yellow,
     contest: "10th Korea SW Convergence Hackathon",
     title: "Chungnam Governor's Award",
     note: "Excellence Award (2nd) · AWS/Backend",
@@ -236,7 +269,8 @@ export interface Experience {
   org: string;
   role: string;
   duration: string;
-  color: string;
+  /** Ongoing role — highlighted with a "Current" badge. */
+  current: boolean;
 }
 
 export const experience: Experience[] = [
@@ -244,93 +278,99 @@ export const experience: Experience[] = [
     org: "GDGoC at Inha: Core Member",
     role: "Tech Team FE",
     duration: "2025.03–2025.06",
-    color: color.muted,
+    current: false,
   },
   {
     org: "Arbitrum",
     role: "Ambassador",
     duration: "2025.02–Present",
-    color: color.green,
+    current: true,
   },
   {
     org: "Hyperbolic",
     role: "Ambassador",
     duration: "2025.02–Present",
-    color: color.green,
+    current: true,
   },
   {
     org: "Blockchain Valley 6th",
     role: "Dev. Team Senior",
     duration: "2024.09–On hold",
-    color: color.muted,
+    current: false,
   },
   {
     org: "2024 Alpaco Youth Digital Problem-Solving Project",
     role: "Advanced Program Mentor",
     duration: "2024.08–2024.11",
-    color: color.muted,
+    current: false,
   },
   {
     org: "2024 INHA SW NET-ZERO Joint Hackathon",
     role: "Organizer",
     duration: "2024.07",
-    color: color.muted,
+    current: false,
   },
   {
     org: "IGRUS (Inha Programming Club)",
     role: "Tech Team Member",
     duration: "2024.03–2024.08",
-    color: color.muted,
+    current: false,
   },
 ];
 
-export const education = {
-  degree: {
-    title: "Computer Science and Engineering, '24",
+export interface EducationEntry {
+  org: string;
+  title: string;
+  note: string;
+  tags: readonly string[];
+}
+
+/** Degree and long-running programs, most important first. */
+export const educationEntries: EducationEntry[] = [
+  {
+    org: "Inha University",
+    title: "B.S. Computer Science and Engineering ('24)",
     note: "Undergraduate — Year 2",
     tags: ["AWS", "Data Structure", "Algorithm", "Java"],
   },
-  blockchainValley: {
+  {
+    org: "Blockchain Valley 6th",
     title: "Development Team",
     note: "Since 2024 (6th cohort, Senior)",
     tags: ["Blockchain", "Web3", "Solidity", "dApp", "DAO", "DID"],
   },
-} as const;
+];
 
-/** UI label strings used across the dashboard. */
+/** Short UI strings used across the site. */
 export const labels = {
   available: "Available",
   availTip: "Average response time ~24h",
   mainStack: "Main Stack",
   tools: "Tools",
-  learning: "Learning",
-  awards: "Award Log",
-  inProgress: "In Progress",
-  changes: "Changes:",
-  experience: "Experience",
-  org: "Organization",
-  role: "Role",
-  duration: "Duration",
+  learning: "Currently Learning",
+  current: "Current",
+  personalProjects: "Personal",
+  teamProjects: "Team",
+  repository: "Repository",
+  liveSite: "Live",
+  viewEntry: "View project",
+  statContributions: "Contributions (last year)",
+  statRepos: "Public repositories",
+  statFollowers: "Followers",
+  statStars: "Total stars",
+  viewProfile: "View GitHub profile",
+  githubUnavailable: "Live GitHub data is temporarily unavailable.",
   contact: "Contact",
   contactTitle: "Get in touch",
   contactBody:
     "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
   builtWith: "Built with Next.js · Self-hosted",
   copyright: "© 2026 Jaeah Lee",
-  githubNote: "Live commit activity on",
-  githubLive: "Live activity on GitHub",
-  githubContribs: "contributions in the last year",
-  githubRepos: "public repos",
-  githubFollowers: "followers",
-  repositories: "Repositories",
-  reposLive: "Live from GitHub",
+  repositories: "Public repositories",
   recentActivity: "Recent Activity",
   languages: "Languages",
   currentStreak: "Current streak",
   longestStreak: "Longest streak",
-  totalStars: "Total stars",
   days: "days",
   archived: "archived",
-  fullStack: "Full-Stack Developer",
-  university: "Inha University",
 } as const satisfies Record<string, string>;

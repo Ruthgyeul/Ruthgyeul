@@ -52,9 +52,21 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
  */
 export function contributionLabel(date: string, count: number): string {
   if (!date) return "";
-  const [, month, day] = date.split("-").map(Number);
-  const monthName = MONTH_SHORT[(month ?? 1) - 1] ?? "";
-  const when = `${monthName} ${day}`;
+  const [, month, day] = date.split("-");
+  const when = `${monthName(month ?? "")} ${Number(day)}`;
   if (count <= 0) return `No contributions on ${when}`;
   return `${plural(count, "contribution")} on ${when}`;
 }
+
+/**
+ * Convert a month-number label from the contribution grid ("1".."12") to its
+ * short English name. Blank or invalid labels become "".
+ */
+export function monthName(label: string): string {
+  const month = Number(label);
+  if (!label || !Number.isInteger(month)) return "";
+  return MONTH_SHORT[month - 1] ?? "";
+}
+
+/** Thousands-separated integer, e.g. 1234 → "1,234". */
+export const formatCount = (value: number): string => value.toLocaleString("en-US");

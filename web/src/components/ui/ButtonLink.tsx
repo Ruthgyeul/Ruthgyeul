@@ -20,12 +20,16 @@ export function ButtonLink({
   variant = "secondary",
   className,
   label,
+  iconOnly = false,
 }: {
   href: string;
   children: ReactNode;
   variant?: ButtonVariant;
   className?: string;
+  /** Accessible name; required in practice when `iconOnly` is set. */
   label?: string;
+  /** Square 44×44 button that holds a single icon. */
+  iconOnly?: boolean;
 }) {
   const isExternal = /^https?:\/\//.test(href);
   return (
@@ -34,7 +38,8 @@ export function ButtonLink({
       aria-label={label}
       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium no-underline transition-colors",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium no-underline transition-colors",
+        iconOnly ? "w-11" : "px-4",
         variantClass[variant],
         className,
       )}
