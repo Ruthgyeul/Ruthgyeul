@@ -46,7 +46,7 @@ export function Hero() {
             {socials
               .filter((social) => social.id !== "github")
               .map((social) => (
-                <ButtonLink key={social.id} href={social.href} variant="secondary" label={social.label} className="w-11 px-0">
+                <ButtonLink key={social.id} href={social.href} variant="secondary" label={social.label} iconOnly>
                   <SocialIcon id={social.id} />
                 </ButtonLink>
               ))}
