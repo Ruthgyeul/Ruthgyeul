@@ -7,6 +7,7 @@ import {
   COLUMNS,
   computeStreaks,
   parseContributionsHtml,
+  repoUrl,
   selectPublicOwnedRepos,
 } from "./github";
 
@@ -208,5 +209,18 @@ describe("selectPublicOwnedRepos", () => {
   it("skips the profile repository regardless of letter case", () => {
     const result = selectPublicOwnedRepos([repo("ruthgyeul"), repo("Ruthgyeul"), repo("web")], "Ruthgyeul");
     expect(result.map((r) => r.name)).toEqual(["web"]);
+  });
+});
+
+describe("repoUrl", () => {
+  it("builds a github.com link from owner and name", () => {
+    expect(repoUrl("Ruthgyeul", "my-repo.js")).toBe("https://github.com/Ruthgyeul/my-repo.js");
+  });
+
+  it("encodes characters that could escape the path", () => {
+    const url = new URL(repoUrl("Ruthgyeul", "../evil?x=1#y"));
+    expect(url.origin).toBe("https://github.com");
+    expect(url.search).toBe("");
+    expect(url.hash).toBe("");
   });
 });

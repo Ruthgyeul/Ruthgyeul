@@ -5,6 +5,7 @@ import {
   buildGrid,
   computeStreaks,
   parseContributionsHtml,
+  repoUrl,
   selectPublicOwnedRepos,
   type LangSlice,
 } from "@/lib/github";
@@ -36,33 +37,36 @@ export const revalidate = 3600; // seconds
 const REPO_LIMIT = 6;
 const RECENT_LIMIT = 3;
 
+/** Give up on a slow upstream rather than holding the request open. */
+const UPSTREAM_TIMEOUT_MS = 8000;
+
 const GH_HEADERS = {
   accept: "application/vnd.github+json",
   "user-agent": "ruthgyeul-portfolio",
 } as const;
 
+/** Cached, time-limited GET to a GitHub upstream. */
+function fetchUpstream(url: string, headers: Record<string, string>): Promise<Response> {
+  return fetch(url, {
+    next: { revalidate },
+    headers,
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+}
+
 async function fetchContributions() {
-  const res = await fetch(
-    `https://github.com/users/${identity.githubHandle}/contributions`,
-    {
-      next: { revalidate },
-      headers: {
-        "x-requested-with": "XMLHttpRequest",
-        "user-agent": "ruthgyeul-portfolio",
-        accept: "text/html",
-      },
-    },
-  );
+  const res = await fetchUpstream(`https://github.com/users/${identity.githubHandle}/contributions`, {
+    "x-requested-with": "XMLHttpRequest",
+    "user-agent": GH_HEADERS["user-agent"],
+    accept: "text/html",
+  });
   if (!res.ok) throw new Error(`contributions upstream ${res.status}`);
   return parseContributionsHtml(await res.text());
 }
 
 async function fetchProfile(): Promise<{ publicRepos: number | null; followers: number | null }> {
   try {
-    const res = await fetch(`https://api.github.com/users/${identity.githubHandle}`, {
-      next: { revalidate },
-      headers: GH_HEADERS,
-    });
+    const res = await fetchUpstream(`https://api.github.com/users/${identity.githubHandle}`, GH_HEADERS);
     if (!res.ok) return { publicRepos: null, followers: null };
     const json = (await res.json()) as { public_repos?: number; followers?: number };
     return {
@@ -79,7 +83,6 @@ interface RawRepo {
   description: string | null;
   language: string | null;
   stargazers_count: number;
-  html_url: string;
   pushed_at: string;
   fork: boolean;
   private: boolean;
@@ -91,9 +94,9 @@ interface RawRepo {
 /** The latest commit subject on a repo's default branch (first line only). */
 async function fetchLatestCommit(repo: string): Promise<{ message: string; date: string } | null> {
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${identity.githubHandle}/${repo}/commits?per_page=1`,
-      { next: { revalidate }, headers: GH_HEADERS },
+    const res = await fetchUpstream(
+      `https://api.github.com/repos/${identity.githubHandle}/${encodeURIComponent(repo)}/commits?per_page=1`,
+      GH_HEADERS,
     );
     if (!res.ok) return null;
     const json = (await res.json()) as Array<{ commit?: { message?: string; author?: { date?: string } } }>;
@@ -118,9 +121,9 @@ async function fetchRepos(): Promise<{
   totalStars: number;
 }> {
   try {
-    const res = await fetch(
+    const res = await fetchUpstream(
       `https://api.github.com/users/${identity.githubHandle}/repos?per_page=100&sort=pushed`,
-      { next: { revalidate }, headers: GH_HEADERS },
+      GH_HEADERS,
     );
     if (!res.ok) return { repos: [], languages: [], recent: [], totalStars: 0 };
     const raw = (await res.json()) as RawRepo[];
@@ -138,7 +141,7 @@ async function fetchRepos(): Promise<{
         description: r.description,
         language: r.language,
         stars: r.stargazers_count,
-        url: r.html_url,
+        url: repoUrl(identity.githubHandle, r.name),
         pushedAt: r.pushed_at,
         archived: Boolean(r.archived),
       }));
@@ -154,7 +157,7 @@ async function fetchRepos(): Promise<{
       branch: r.default_branch,
       message: commits[i]?.message ?? "",
       date: commits[i]?.date ?? r.pushed_at.slice(0, 10),
-      url: r.html_url,
+      url: repoUrl(identity.githubHandle, r.name),
     }));
 
     return { repos, languages, recent, totalStars };

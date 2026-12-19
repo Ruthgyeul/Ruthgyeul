@@ -230,3 +230,14 @@ export function selectPublicOwnedRepos<T extends RepoVisibility>(
       r.name.toLowerCase() !== profile,
   );
 }
+
+const GITHUB_ORIGIN = "https://github.com";
+
+/**
+ * Canonical link to a repository, built from the owner and repo name instead
+ * of trusting the upstream `html_url`, so a malformed or unexpected upstream
+ * value can never turn into an off-site or `javascript:` link on the page.
+ */
+export function repoUrl(owner: string, name: string): string {
+  return `${GITHUB_ORIGIN}/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+}

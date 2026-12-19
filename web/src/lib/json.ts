@@ -72,3 +72,18 @@ export function tokenizeJson(value: JsonValue, indentSize = 2): JsonLine[] {
 /** Plain text of tokenized lines — the inverse of `tokenizeJson`. */
 export const linesToText = (lines: readonly JsonLine[]): string =>
   lines.map((line) => " ".repeat(line.indent) + line.tokens.map((t) => t.text).join("")).join("\n");
+
+/**
+ * JSON for embedding inside an inline `<script>` (e.g. JSON-LD). Escapes the
+ * characters that could close the script element or start an HTML comment,
+ * plus the line separators that are invalid in pre-ES2019 JavaScript strings.
+ * The output is still valid JSON with the same value.
+ */
+export function toInlineScriptJson(value: JsonValue): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
