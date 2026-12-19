@@ -10,7 +10,7 @@ import { Section } from "../ui/Section";
 export function Experience() {
   return (
     <Section id="experience" {...sectionCopy.experience}>
-      <Card className="p-0 sm:p-0">
+      <Card padding="none">
         <ul className="divide-y divide-line">
           {experience.map((item) => (
             <li

@@ -53,7 +53,7 @@ export function Hero() {
           </div>
         </div>
 
-        <Card className="p-6">
+        <Card>
           <div className="flex items-center gap-4">
             <span
               aria-hidden

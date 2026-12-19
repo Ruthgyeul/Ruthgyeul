@@ -3,9 +3,20 @@ import { cn } from "./cn";
 
 const base = "rounded-xl border border-line bg-surface";
 
-/** Static content panel. */
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn(base, "p-5 sm:p-6", className)}>{children}</div>;
+/**
+ * Static content panel. Use `padding="none"` when the children manage their
+ * own spacing (e.g. full-bleed dividers) instead of overriding padding classes.
+ */
+export function Card({
+  children,
+  className,
+  padding = "default",
+}: {
+  children: ReactNode;
+  className?: string;
+  padding?: "default" | "none";
+}) {
+  return <div className={cn(base, padding === "default" && "p-5 sm:p-6", className)}>{children}</div>;
 }
 
 /**
