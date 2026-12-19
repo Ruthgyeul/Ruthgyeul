@@ -201,6 +201,26 @@
   scrollbar-color: var(--scrollbar) var(--color-bg);
 }
 
+/* Code panels are always dark, so their scrollbars use the code palette. */
+.code-scroll {
+  scrollbar-color: var(--code-line) transparent;
+}
+.code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+  background: var(--code-line);
+  border-color: var(--code-bg);
+}
+
+/* Horizontal scroll rows (e.g. the mobile endpoint nav) hide their scrollbar. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* Respect reduced-motion preferences. */
 @media (prefers-reduced-motion: reduce) {
   *,

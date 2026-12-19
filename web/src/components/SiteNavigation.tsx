@@ -13,7 +13,18 @@ import { SiteHeader } from "./SiteHeader";
  */
 export function SiteNavigation() {
   const palette = useCommandPalette();
-  const paletteItems = useMemo(() => buildPaletteItems(navSections, socials), []);
+  const paletteItems = useMemo(
+    () =>
+      buildPaletteItems({
+        sections: navSections.map((section) => ({
+          id: section.id,
+          label: `Go to ${section.label}`,
+          href: `#${section.id}`,
+        })),
+        socials,
+      }),
+    [],
+  );
 
   return (
     <>

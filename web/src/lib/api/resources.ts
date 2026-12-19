@@ -169,6 +169,7 @@ export const resources = [
 ] as const satisfies readonly Resource[];
 
 export type ResourceId = (typeof resources)[number]["id"];
+export type StaticResourceId = Extract<(typeof resources)[number], { kind: "static" }>["id"];
 
 export const staticResources: readonly StaticResource[] = resources.filter(
   (resource): resource is Extract<(typeof resources)[number], { kind: "static" }> => resource.kind === "static",
@@ -181,3 +182,10 @@ export const resourcePath = (resource: Resource): string =>
 /** Look up a static resource by its URL segment. */
 export const findStaticResource = (id: string): StaticResource | undefined =>
   staticResources.find((resource) => resource.id === id);
+
+/** Look up any resource by id; ids are checked at compile time. */
+export function getResource(id: ResourceId): Resource {
+  const resource = resources.find((entry) => entry.id === id);
+  if (!resource) throw new Error(`Unknown resource: ${id}`);
+  return resource;
+}

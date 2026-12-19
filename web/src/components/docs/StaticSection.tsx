@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
+import { previewPayload } from "@/lib/api/preview";
+import { SITE_HOST } from "@/lib/site";
+import { CodePanel, JsonCode } from "../ui/CodePanel";
+import { EndpointSection } from "./EndpointSection";
+
+/** A content-backed resource with its live JSON example (same builder as the endpoint). */
+export function StaticSection({ id, children }: { id: StaticResourceId; children: ReactNode }) {
+  const resource = findStaticResource(id);
+  if (!resource) return null;
+
+  const path = resourcePath(resource);
+  const preview = previewPayload(resource.build());
+  const note = preview.total ? `Showing ${preview.shown} of ${preview.total} items` : "Full response";
+
+  return (
+    <EndpointSection
+      resource={resource}
+      example={
+        <CodePanel
+          label={`GET ${SITE_HOST}${path}`}
+          meta="200 OK"
+          footer={
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>data · {note}</span>
+              <a href={path} target="_blank" rel="noopener noreferrer" className="text-code-key no-underline hover:underline">
+                Open JSON ↗
+              </a>
+            </span>
+          }
+        >
+          <JsonCode value={preview.value} />
+        </CodePanel>
+      }
+    >
+      {children}
+    </EndpointSection>
+  );
+}
