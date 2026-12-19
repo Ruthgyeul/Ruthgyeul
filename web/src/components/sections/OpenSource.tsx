@@ -63,7 +63,7 @@ function ReadyState({ data }: { data: GithubPayload }) {
           </h3>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.repos.map((repo) => (
-              <li key={repo.name}>
+              <li key={repo.name} className="min-w-0">
                 <RepoCard repo={repo} />
               </li>
             ))}

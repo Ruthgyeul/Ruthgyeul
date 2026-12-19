@@ -10,7 +10,7 @@ export function Awards() {
     <Section id="awards" {...sectionCopy.awards}>
       <ul className="grid gap-4 sm:grid-cols-2">
         {awards.map((award) => (
-          <li key={`${award.date}-${award.title}`}>
+          <li key={`${award.date}-${award.title}`} className="min-w-0">
             <Card className="flex h-full flex-col">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono text-xs text-fg-subtle">{award.date}</span>

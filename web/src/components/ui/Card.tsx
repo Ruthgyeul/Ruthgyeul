@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-const base = "rounded-xl border border-line bg-surface";
+/**
+ * `min-w-0` lets cards shrink inside grid/flex parents; without it, truncated
+ * text (e.g. long commit messages) forces the card wider than the viewport.
+ */
+const base = "min-w-0 rounded-xl border border-line bg-surface";
 
 /**
  * Static content panel. Use `padding="none"` when the children manage their

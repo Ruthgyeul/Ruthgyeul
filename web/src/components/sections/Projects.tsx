@@ -41,7 +41,7 @@ export function Projects() {
               <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-fg-subtle">{title}</h3>
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {items.map((project) => (
-                  <li key={project.repoUrl}>
+                  <li key={project.repoUrl} className="min-w-0">
                     <ProjectCard project={project} />
                   </li>
                 ))}
