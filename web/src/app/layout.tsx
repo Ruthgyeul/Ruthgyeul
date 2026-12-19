@@ -17,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
 const SITE_URL = "https://ruthgyeul.xyz";
 const TITLE = "Jaeah Lee — Full-Stack Developer";
 const DESCRIPTION =
-  "이재아 / Jaeah Lee — 웹3·블록체인·클라우드를 다루는 풀스택 개발자. Web3, blockchain and cloud full-stack developer. Inha University CSE. Building real services, smart contracts and dApps.";
+  "Jaeah Lee — full-stack developer working across Web3, blockchain and cloud. Computer Science and Engineering at Inha University. Building production services, smart contracts and dApps.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,10 +33,8 @@ export const metadata: Metadata = {
   category: "technology",
   keywords: [
     "Jaeah Lee",
-    "이재아",
     "Ruthgyeul",
     "full-stack developer",
-    "풀스택 개발자",
     "Web3",
     "blockchain",
     "smart contract",
@@ -47,14 +45,12 @@ export const metadata: Metadata = {
     "Next.js",
     "TypeScript",
     "Inha University",
-    "인하대학교",
     "portfolio",
   ],
   alternates: {
     canonical: "/",
     languages: {
       "en-US": "/",
-      "ko-KR": "/",
     },
   },
   manifest: "/manifest.json",
@@ -90,7 +86,6 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Jaeah Lee",
     locale: "en_US",
-    alternateLocale: ["ko_KR"],
   },
   twitter: {
     card: "summary_large_image",
@@ -107,7 +102,6 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Jaeah Lee",
-  alternateName: "이재아",
   url: SITE_URL,
   image: `${SITE_URL}/icons/512x512.png`,
   jobTitle: "Full-Stack Developer",
