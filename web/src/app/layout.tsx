@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { themeInitScript } from "@/lib/theme-mode";
 import "./globals.css";
 
 /**
@@ -139,7 +140,11 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d12",
+  // Mirrors --bg for each theme in globals.css.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1114" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -148,7 +153,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+    // suppressHydrationWarning: the pre-paint script sets data-theme on <html>
+    // before React hydrates, which is expected to differ from the server HTML.
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <script
           type="application/ld+json"
