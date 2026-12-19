@@ -22,53 +22,10 @@ import {
   whoami,
 } from "@/lib/content";
 import { contributionLabel, relativeTime, WEEKDAY_SHORT } from "@/lib/format";
+import type { GithubLanguage, GithubPayload, GithubRepo } from "@/lib/github-types";
 
 const TYPE_SPEED_MS = 22;
 const BOOT_STEP_MS = 400;
-
-/** Shape returned by the /api/github route (see src/app/api/github/route.ts). */
-interface GithubRepo {
-  name: string;
-  description: string | null;
-  language: string | null;
-  stars: number;
-  url: string;
-  pushedAt: string;
-  archived: boolean;
-}
-
-interface GithubActivity {
-  repo: string;
-  branch: string;
-  message: string;
-  date: string;
-  url: string;
-}
-
-interface GithubLang {
-  name: string;
-  count: number;
-  pct: number;
-}
-
-interface GithubData {
-  ok: boolean;
-  cells: number[];
-  counts: number[];
-  dates: string[];
-  monthLabels: string[];
-  totalLastYear: number;
-  windowTotal: number;
-  publicRepos: number | null;
-  followers: number | null;
-  totalStars: number;
-  currentStreak: number;
-  longestStreak: number;
-  repos: GithubRepo[];
-  languages: GithubLang[];
-  recent: GithubActivity[];
-  updatedAt: string;
-}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -124,7 +81,7 @@ export default function Home() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
 
-  const [github, setGithub] = useState<GithubData | null>(null);
+  const [github, setGithub] = useState<GithubPayload | null>(null);
   const [ghStatus, setGhStatus] = useState<"loading" | "ready" | "error">("loading");
 
   // --- Live GitHub data (proxied server-side; see /api/github) ---------------
@@ -132,7 +89,7 @@ export default function Home() {
     let alive = true;
     fetch("/api/github")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: GithubData | null) => {
+      .then((d: GithubPayload | null) => {
         if (!alive) return;
         if (d && d.ok && d.cells.length === 182) {
           setGithub(d);
@@ -790,7 +747,7 @@ function TagRow({
   );
 }
 
-function LanguageBar({ languages, label }: { languages: GithubLang[]; label: string }) {
+function LanguageBar({ languages, label }: { languages: GithubLanguage[]; label: string }) {
   const colorFor = (name: string) => (name === "Other" ? "var(--color-faint)" : languageColor(name));
   return (
     <div className="mb-4">
