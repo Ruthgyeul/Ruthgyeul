@@ -62,49 +62,55 @@
   --color-lime: #a3e635;
 }
 
-* {
-  box-sizing: border-box;
-}
+/*
+ * Element defaults live in the `base` layer so Tailwind utilities (layered
+ * later) always win — e.g. `text-fg` on a link overrides the default link color.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-a {
-  color: var(--color-brand);
-}
-a:hover {
-  color: var(--color-brand-strong);
-}
+  a {
+    color: var(--color-brand);
+  }
+  a:hover {
+    color: var(--color-brand-strong);
+  }
 
-::selection {
-  background: rgba(91, 141, 239, 0.35);
-}
+  ::selection {
+    background: rgba(91, 141, 239, 0.35);
+  }
 
-/* Visible keyboard focus for the custom-styled links/buttons/inputs. Only on
- * keyboard navigation (:focus-visible), so mouse clicks stay ring-free. */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-  border-radius: 4px;
+  /* Visible keyboard focus for the custom-styled links/buttons/inputs. Only on
+   * keyboard navigation (:focus-visible), so mouse clicks stay ring-free. */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 @keyframes pulse {
