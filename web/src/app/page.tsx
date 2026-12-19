@@ -10,7 +10,6 @@ import {
   awards,
   bio,
   bootLines,
-  contribTitle,
   education,
   experience,
   identity,
@@ -18,16 +17,12 @@ import {
   learning,
   links,
   mainSkills,
-  relativeTime,
   statusLine,
-  t,
   tools,
-  weekdayShort,
   whoami,
-  type Lang,
 } from "@/lib/content";
+import { contributionLabel, relativeTime, WEEKDAY_SHORT } from "@/lib/format";
 
-const LANG_KEY = "portfolio-lang-dash";
 const TYPE_SPEED_MS = 22;
 const BOOT_STEP_MS = 400;
 
@@ -113,10 +108,6 @@ function CountUp({ value }: { value: number }) {
 }
 
 export default function Home() {
-  // Language: start with a deterministic default for SSR, then reconcile with
-  // the visitor's saved/browser preference after mount to avoid hydration drift.
-  const [lang, setLang] = useState<Lang>("en");
-
   const [now, setNow] = useState<Date | null>(null);
   const [typedLen, setTypedLen] = useState(0);
 
@@ -135,25 +126,6 @@ export default function Home() {
 
   const [github, setGithub] = useState<GithubData | null>(null);
   const [ghStatus, setGhStatus] = useState<"loading" | "ready" | "error">("loading");
-
-  const isKo = lang === "ko";
-  const L = useCallback((text: { ko: string; en: string }) => text[lang], [lang]);
-
-  // --- Mount: resolve language preference ------------------------------------
-  // The store update is queued as a microtask so it lands after the effect
-  // (never synchronously in the effect body), which keeps the initial paint in
-  // sync with the server-rendered "en" default before reconciling.
-  useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const saved = localStorage.getItem(LANG_KEY);
-        if (saved === "ko" || saved === "en") setLang(saved);
-        else if ((navigator.language || "").toLowerCase().startsWith("ko")) setLang("ko");
-      } catch {
-        /* localStorage unavailable — keep default */
-      }
-    });
-  }, []);
 
   // --- Live GitHub data (proxied server-side; see /api/github) ---------------
   useEffect(() => {
@@ -185,22 +157,17 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // --- Typing animation (restarts when language changes) ---------------------
+  // --- Typing animation ------------------------------------------------------
   useEffect(() => {
-    queueMicrotask(() => setTypedLen(0)); // reset off the sync effect path
-    const full = whoami[lang];
     const id = setInterval(() => {
-      setTypedLen((prev) => {
-        if (prev >= full.length) return prev;
-        return prev + 1;
-      });
+      setTypedLen((prev) => (prev >= whoami.length ? prev : prev + 1));
     }, TYPE_SPEED_MS);
     return () => clearInterval(id);
-  }, [lang]);
+  }, []);
 
   // --- Boot sequence ---------------------------------------------------------
   useEffect(() => {
-    const total = bootLines[lang].length;
+    const total = bootLines.length;
     const timers: ReturnType<typeof setTimeout>[] = [];
     for (let i = 0; i < total; i++) {
       timers.push(setTimeout(() => setBootStep(i + 1), BOOT_STEP_MS * (i + 1)));
@@ -208,8 +175,6 @@ export default function Home() {
     timers.push(setTimeout(() => setBootFading(true), BOOT_STEP_MS * total + 500));
     timers.push(setTimeout(() => setShowBoot(false), BOOT_STEP_MS * total + 900));
     return () => timers.forEach(clearTimeout);
-    // Boot runs once; language is read at mount time only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- Scroll progress + shrinking header ------------------------------------
@@ -237,19 +202,7 @@ export default function Home() {
     }
   }, []);
 
-  const toggleLang = useCallback(() => {
-    setLang((prev) => {
-      const next = prev === "ko" ? "en" : "ko";
-      try {
-        localStorage.setItem(LANG_KEY, next);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }, []);
-
-  // --- Keyboard: ⌘K / Ctrl-K palette, ⇧L language, ESC close -----------------
+  // --- Keyboard: ⌘K / Ctrl-K palette, ESC close ------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -258,17 +211,11 @@ export default function Home() {
         setPaletteQuery("");
       } else if (e.key === "Escape" && paletteOpen) {
         setPaletteOpen(false);
-      } else if (
-        e.shiftKey &&
-        e.key.toLowerCase() === "l" &&
-        !(e.target instanceof HTMLInputElement)
-      ) {
-        toggleLang();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paletteOpen, toggleLang]);
+  }, [paletteOpen]);
 
   const scrollToId = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -299,9 +246,8 @@ export default function Home() {
 
   const { weekdayLabels, monthLabels } = useMemo(() => {
     const base = now ?? new Date(0);
-    const days = weekdayShort[lang];
     const weekdayLabels = [0, 1, 2, 3, 4, 5, 6].map((r) =>
-      r === 1 || r === 3 || r === 5 ? days[r] : "",
+      r === 1 || r === 3 || r === 5 ? WEEKDAY_SHORT[r] : "",
     );
     if (github && github.monthLabels.length === 26) {
       return { weekdayLabels, monthLabels: github.monthLabels };
@@ -316,37 +262,36 @@ export default function Home() {
       lastMonth = m;
     }
     return { weekdayLabels, monthLabels };
-  }, [now, lang, github]);
+  }, [now, github]);
 
   const paletteItems: PaletteItem[] = useMemo(() => {
     const all: PaletteItem[] = [
-      { label: L({ ko: "스킬로 이동", en: "Go to Skills" }), tag: "Nav", run: () => scrollToId("sec-skills") },
-      { label: L({ ko: "학력으로 이동", en: "Go to Education" }), tag: "Nav", run: () => scrollToId("sec-education") },
-      { label: L({ ko: "경력으로 이동", en: "Go to Experience" }), tag: "Nav", run: () => scrollToId("sec-experience") },
-      { label: L({ ko: "저장소로 이동", en: "Go to Repositories" }), tag: "Nav", run: () => scrollToId("sec-repos") },
-      { label: L({ ko: "수상 로그로 이동", en: "Go to Awards" }), tag: "Nav", run: () => scrollToId("sec-awards") },
-      { label: L({ ko: "연락처로 이동", en: "Go to Contact" }), tag: "Nav", run: () => scrollToId("sec-contact") },
-      { label: L(labels.toggleLang), tag: "Action", run: () => { toggleLang(); setPaletteOpen(false); } },
+      { label: "Go to Skills", tag: "Nav", run: () => scrollToId("sec-skills") },
+      { label: "Go to Education", tag: "Nav", run: () => scrollToId("sec-education") },
+      { label: "Go to Experience", tag: "Nav", run: () => scrollToId("sec-experience") },
+      { label: "Go to Repositories", tag: "Nav", run: () => scrollToId("sec-repos") },
+      { label: "Go to Awards", tag: "Nav", run: () => scrollToId("sec-awards") },
+      { label: "Go to Contact", tag: "Nav", run: () => scrollToId("sec-contact") },
       { label: "GitHub — Ruthgyeul", tag: "Link", run: () => window.open(links.github, "_blank", "noopener,noreferrer") },
       { label: "LinkedIn — leejaeah", tag: "Link", run: () => window.open(links.linkedin, "_blank", "noopener,noreferrer") },
       { label: "Instagram — jae.__.ah", tag: "Link", run: () => window.open(links.instagram, "_blank", "noopener,noreferrer") },
     ];
     const q = paletteQuery.toLowerCase();
     return all.filter((item) => item.label.toLowerCase().includes(q));
-  }, [L, paletteQuery, scrollToId, toggleLang]);
+  }, [paletteQuery, scrollToId]);
 
   const spotlightBg = `radial-gradient(650px circle at ${spotlight ? `${spotlight.x}px` : "50%"} ${
     spotlight ? `${spotlight.y}px` : "0%"
   }, rgba(56,189,248,.05), transparent 40%)`;
 
-  const bootTotal = bootLines[lang].length;
+  const bootTotal = bootLines.length;
   const bootProgressPct = Math.round((bootStep / bootTotal) * 100);
 
   return (
     <>
       {showBoot && (
         <BootScreen
-          lines={bootLines[lang].slice(0, bootStep)}
+          lines={bootLines.slice(0, bootStep)}
           progressPct={bootProgressPct}
           fading={bootFading}
         />
@@ -361,7 +306,7 @@ export default function Home() {
       {paletteOpen && (
         <CommandPalette
           query={paletteQuery}
-          placeholder={L(labels.palettePlaceholder)}
+          placeholder={labels.palettePlaceholder}
           items={paletteItems}
           onQueryChange={setPaletteQuery}
           onClose={() => setPaletteOpen(false)}
@@ -401,11 +346,11 @@ export default function Home() {
                 onClick={() => setShowAvailTip((s) => !s)}
                 className="flex min-h-11 cursor-pointer items-center border-none bg-transparent p-0 font-[inherit] text-xs uppercase tracking-[.08em] text-green"
               >
-                {L(labels.available)}
+                {labels.available}
               </button>
               {showAvailTip && (
                 <div className="absolute left-0 top-[22px] z-30 whitespace-nowrap rounded-md border border-border-subtle bg-card px-3 py-2.5 text-[11.5px] normal-case tracking-normal text-text-dim shadow-[0_8px_24px_rgba(0,0,0,.4)]">
-                  {L(labels.availTip)}
+                  {labels.availTip}
                 </div>
               )}
             </span>
@@ -414,21 +359,12 @@ export default function Home() {
                 <span className="text-green">●</span> Live · {clock}
                 <span className="text-green [animation:pulse_1s_step-end_infinite]">▌</span>
               </span>
-              <span>{L(labels.fullStack)}</span>
-              <span>{L(labels.university)}</span>
+              <span>{labels.fullStack}</span>
+              <span>{labels.university}</span>
               <span>{dateStr}</span>
               <button
-                onClick={toggleLang}
-                className="hover-accent flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-border-interactive bg-transparent px-2.5 text-[11px] tracking-[.04em] text-text"
-              >
-                {isKo ? "EN" : "KO"}
-                <span className="rounded-[3px] border border-border-pill px-1 py-px text-[9px] text-faint">
-                  ⇧L
-                </span>
-              </button>
-              <button
                 onClick={() => { setPaletteOpen(true); setPaletteQuery(""); }}
-                aria-label={L(labels.palettePlaceholder)}
+                aria-label={labels.palettePlaceholder}
                 className="hover-accent flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-border-interactive bg-transparent px-2.5 text-[11px] tracking-[.04em] text-muted"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:hidden">
@@ -443,7 +379,7 @@ export default function Home() {
           {/* Status line */}
           <div className="mb-5 flex items-center gap-2 border-y border-border px-0.5 py-2.5 text-[13px] text-green">
             <span>✓</span>
-            <span>{L(statusLine)}</span>
+            <span>{statusLine}</span>
           </div>
 
           {/* whoami */}
@@ -453,7 +389,7 @@ export default function Home() {
             <span className="text-text">whoami</span>
           </div>
           <div className="-mt-2 mb-5 pl-0.5 text-[13px] leading-[1.6] text-text-dim">
-            → {whoami[lang].slice(0, typedLen)}
+            → {whoami.slice(0, typedLen)}
             <span className="text-green [animation:pulse_.9s_step-end_infinite]">▌</span>
           </div>
 
@@ -466,20 +402,17 @@ export default function Home() {
                   aria-hidden
                   className="flex h-16 w-16 flex-none items-center justify-center rounded-full bg-gradient-to-br from-accent to-green text-xl font-bold text-bg"
                 >
-                  JL
+                  {identity.initials}
                 </div>
                 <div>
-                  <div className="text-[22px] font-bold">
-                    {identity.nameKo}{" "}
-                    <span className="font-normal text-muted">/ {identity.nameEn}</span>
-                  </div>
+                  <div className="text-[22px] font-bold">{identity.name}</div>
                   <div className="mt-1 text-xs text-link">
                     {identity.githubPath}
                     <span className="text-text">{identity.githubHandle}</span>
                   </div>
                 </div>
               </div>
-              <p className="m-0 text-sm leading-[1.75] text-text-dim">{L(bio)}</p>
+              <p className="m-0 text-sm leading-[1.75] text-text-dim">{bio}</p>
               <CodeBlock />
               <div className="mt-auto flex gap-2">
                 <SocialButton href={links.github} label="GITHUB" />
@@ -490,19 +423,19 @@ export default function Home() {
 
             {/* Main stack */}
             <Card id="sec-skills" delay={0.05} className="lg:col-span-4">
-              <SectionLabel className="mb-3.5">{L(labels.mainStack)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.mainStack}</SectionLabel>
               <TagRow items={mainSkills} />
             </Card>
 
             {/* Tools */}
             <Card delay={0.1} className="lg:col-span-3">
-              <SectionLabel className="mb-3.5">{L(labels.tools)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.tools}</SectionLabel>
               <TagRow items={tools} />
             </Card>
 
             {/* Learning */}
             <Card delay={0.15} className="lg:col-span-4">
-              <SectionLabel className="mb-3.5">{L(labels.learning)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.learning}</SectionLabel>
               <div className="flex flex-wrap gap-1.75">
                 {learning.map((item) => (
                   <span
@@ -517,13 +450,13 @@ export default function Home() {
 
             {/* Awards */}
             <Card id="sec-awards" delay={0.2} className="flex flex-col lg:col-span-3 lg:row-span-3">
-              <SectionLabel className="mb-3.5">{L(labels.awards)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.awards}</SectionLabel>
               <div className="flex flex-col gap-4 overflow-auto">
                 {awards.map((a, i) => (
                   <div key={i} className="border-l-2 pl-2.5" style={{ borderColor: a.color }}>
                     <div className="text-[11px] text-muted">{a.date}</div>
-                    <div className="mt-0.75 text-[13px] text-text">{L(a.title)}</div>
-                    <div className="mt-0.75 text-xs" style={{ color: a.color }}>{L(a.note)}</div>
+                    <div className="mt-0.75 text-[13px] text-text">{a.title}</div>
+                    <div className="mt-0.75 text-xs" style={{ color: a.color }}>{a.note}</div>
                   </div>
                 ))}
               </div>
@@ -536,7 +469,7 @@ export default function Home() {
                 {github && (
                   <span className="flex items-center gap-1.5 text-[11px] text-green">
                     <LiveDot size={6} />
-                    <CountUp value={github.totalLastYear} /> {L(labels.githubContribs)}
+                    <CountUp value={github.totalLastYear} /> {labels.githubContribs}
                   </span>
                 )}
               </div>
@@ -582,8 +515,8 @@ export default function Home() {
                             aria-hidden
                             title={
                               github
-                                ? contribTitle(github.dates[i] ?? "", github.counts[i] ?? 0, lang)
-                                : L(labels.githubLive)
+                                ? contributionLabel(github.dates[i] ?? "", github.counts[i] ?? 0)
+                                : labels.githubLive
                             }
                             className="aspect-square rounded-sm"
                             style={{ background: bg }}
@@ -599,7 +532,7 @@ export default function Home() {
                       <b className="font-semibold text-text">
                         <CountUp value={github.publicRepos} />
                       </b>{" "}
-                      {L(labels.githubRepos)}
+                      {labels.githubRepos}
                     </span>
                   )}
                   {github.followers !== null && (
@@ -607,7 +540,7 @@ export default function Home() {
                       <b className="font-semibold text-text">
                         <CountUp value={github.followers} />
                       </b>{" "}
-                      {L(labels.githubFollowers)}
+                      {labels.githubFollowers}
                     </span>
                   )}
                   {github.totalStars > 0 && (
@@ -615,7 +548,7 @@ export default function Home() {
                       <b className="font-semibold text-yellow">
                         ★ <CountUp value={github.totalStars} />
                       </b>{" "}
-                      {L(labels.totalStars)}
+                      {labels.totalStars}
                     </span>
                   )}
                 </div>
@@ -623,23 +556,23 @@ export default function Home() {
               {github && github.longestStreak > 0 && (
                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
                   <span>
-                    {L(labels.currentStreak)}{" "}
+                    {labels.currentStreak}{" "}
                     <b className="font-semibold text-green">
                       <CountUp value={github.currentStreak} />
                     </b>{" "}
-                    {L(labels.days)}
+                    {labels.days}
                   </span>
                   <span>
-                    {L(labels.longestStreak)}{" "}
+                    {labels.longestStreak}{" "}
                     <b className="font-semibold text-text">
                       <CountUp value={github.longestStreak} />
                     </b>{" "}
-                    {L(labels.days)}
+                    {labels.days}
                   </span>
                 </div>
               )}
               <div className="mt-2.5 text-xs leading-[1.6] text-muted">
-                {L(labels.githubNote)}{" "}
+                {labels.githubNote}{" "}
                 <a href={links.github} target="_blank" rel="noopener noreferrer">
                   github.com/Ruthgyeul
                 </a>
@@ -648,13 +581,13 @@ export default function Home() {
 
             {/* In progress — real recent commits when available */}
             <Card delay={0.3} className="lg:col-span-4">
-              <SectionLabel className="mb-3.5">{L(labels.inProgress)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.inProgress}</SectionLabel>
               {github && github.recent.length > 0 ? (
                 <div className="text-[12.5px] leading-[1.7] text-muted">
                   <div>
                     On branch <span className="text-accent-soft">main</span>
                   </div>
-                  <div className="mt-1.5 text-text-dim">{L(labels.recentActivity)}:</div>
+                  <div className="mt-1.5 text-text-dim">{labels.recentActivity}:</div>
                   {github.recent.map((a, i) => (
                     <div key={i} className="mt-2.25">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -688,7 +621,7 @@ export default function Home() {
                   <div>
                     On branch <span className="text-accent-soft">main</span>
                   </div>
-                  <div className="mt-1.5 text-text-dim">{L(labels.changes)}</div>
+                  <div className="mt-1.5 text-text-dim">{labels.changes}</div>
                   <div>
                     <span className="text-yellow">modified:</span> Arbitrum Ambassador{" "}
                     <span className="text-green">(ongoing)</span>
@@ -709,18 +642,18 @@ export default function Home() {
             {github && github.repos.length > 0 && (
               <Card id="sec-repos" delay={0.33} className="lg:col-span-12">
                 <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <SectionLabel>{L(labels.repositories)}</SectionLabel>
+                  <SectionLabel>{labels.repositories}</SectionLabel>
                   <span className="flex items-center gap-1.5 text-[11px] text-green">
                     <LiveDot size={6} />
-                    {L(labels.reposLive)}
+                    {labels.reposLive}
                   </span>
                 </div>
                 {github.languages.length > 0 && (
-                  <LanguageBar languages={github.languages} label={L(labels.languages)} />
+                  <LanguageBar languages={github.languages} label={labels.languages} />
                 )}
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-3">
                   {github.repos.map((repo) => (
-                    <RepoTile key={repo.name} repo={repo} lang={lang} />
+                    <RepoTile key={repo.name} repo={repo} />
                   ))}
                 </div>
               </Card>
@@ -728,26 +661,26 @@ export default function Home() {
 
             {/* Experience */}
             <Card id="sec-experience" delay={0.35} className="lg:col-span-9">
-              <SectionLabel className="mb-3.5">{L(labels.experience)}</SectionLabel>
+              <SectionLabel className="mb-3.5">{labels.experience}</SectionLabel>
               <div className="flex flex-col">
                 <div className="hidden border-b border-border pb-2 text-[11px] uppercase tracking-[.05em] text-muted sm:grid sm:grid-cols-[2.4fr_1.6fr_1.4fr]">
-                  <span>{L(labels.org)}</span>
-                  <span>{L(labels.role)}</span>
-                  <span>{L(labels.duration)}</span>
+                  <span>{labels.org}</span>
+                  <span>{labels.role}</span>
+                  <span>{labels.duration}</span>
                 </div>
                 {experience.map((row, i) => (
                   <div
                     key={i}
                     className="grid grid-cols-1 gap-1 border-b border-white/5 py-2.75 text-[13px] sm:grid-cols-[2.4fr_1.6fr_1.4fr] sm:items-center sm:gap-0"
                   >
-                    <span>{L(row.org)}</span>
+                    <span>{row.org}</span>
                     <span className="text-text-dim">
-                      <span className="text-faint sm:hidden">{L(labels.role)}: </span>
-                      {L(row.role)}
+                      <span className="text-faint sm:hidden">{labels.role}: </span>
+                      {row.role}
                     </span>
                     <span style={{ color: row.color }}>
-                      <span className="text-faint sm:hidden">{L(labels.duration)}: </span>
-                      {L(row.duration)}
+                      <span className="text-faint sm:hidden">{labels.duration}: </span>
+                      {row.duration}
                     </span>
                   </div>
                 ))}
@@ -757,16 +690,16 @@ export default function Home() {
             {/* Education */}
             <Card id="sec-education" delay={0.4} className="lg:col-span-4">
               <SectionLabel className="mb-3.5">Inha University</SectionLabel>
-              <div className="text-sm font-semibold">{L(education.degree.title)}</div>
-              <div className="mt-1 text-xs leading-[1.6] text-muted">{L(education.degree.note)}</div>
+              <div className="text-sm font-semibold">{education.degree.title}</div>
+              <div className="mt-1 text-xs leading-[1.6] text-muted">{education.degree.note}</div>
               <TagRow items={education.degree.tags} small className="mt-2.5" />
             </Card>
 
             {/* Blockchain Valley */}
             <Card delay={0.45} className="lg:col-span-5">
               <SectionLabel className="mb-3.5">Blockchain Valley 6th</SectionLabel>
-              <div className="text-sm font-semibold">{L(education.blockchainValley.title)}</div>
-              <div className="mt-1 text-xs leading-[1.6] text-muted">{L(education.blockchainValley.note)}</div>
+              <div className="text-sm font-semibold">{education.blockchainValley.title}</div>
+              <div className="mt-1 text-xs leading-[1.6] text-muted">{education.blockchainValley.note}</div>
               <TagRow items={education.blockchainValley.tags} small className="mt-2.5" />
             </Card>
 
@@ -776,11 +709,11 @@ export default function Home() {
               delay={0.5}
               className="flex flex-wrap items-center gap-7 px-5 py-3.5 text-xs text-muted lg:col-span-12"
             >
-              <span>{L(labels.contact)} —</span>
+              <span>{labels.contact} —</span>
               <ContactLink href={links.github} label="GitHub · Ruthgyeul" hint="G" />
               <ContactLink href={links.linkedin} label="LinkedIn · leejaeah" hint="L" />
               <ContactLink href={links.instagram} label="Instagram · jae.__.ah" hint="I" />
-              <span className="ml-auto">{L(labels.copyright)}</span>
+              <span className="ml-auto">{labels.copyright}</span>
             </Card>
           </div>
         </div>
@@ -884,7 +817,7 @@ function LanguageBar({ languages, label }: { languages: GithubLang[]; label: str
   );
 }
 
-function RepoTile({ repo, lang }: { repo: GithubRepo; lang: Lang }) {
+function RepoTile({ repo }: { repo: GithubRepo }) {
   return (
     <a
       href={repo.url}
@@ -901,7 +834,7 @@ function RepoTile({ repo, lang }: { repo: GithubRepo; lang: Lang }) {
         </span>
         {repo.archived && (
           <span className="flex-none rounded-[3px] border border-border-soft px-[5px] py-px text-[9.5px] uppercase tracking-[.04em] text-faint">
-            {t(labels.archived, lang)}
+            {labels.archived}
           </span>
         )}
       </div>
@@ -914,7 +847,7 @@ function RepoTile({ repo, lang }: { repo: GithubRepo; lang: Lang }) {
           </span>
         )}
         <span>★ {repo.stars}</span>
-        <span className="ml-auto">{relativeTime(repo.pushedAt, lang)}</span>
+        <span className="ml-auto">{relativeTime(repo.pushedAt)}</span>
       </div>
     </a>
   );
