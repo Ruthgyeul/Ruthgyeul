@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BootScreen } from "@/components/BootScreen";
+import { useEffect, useMemo, useState } from "react";
 import { CommandPalette } from "@/components/CommandPalette";
-import { TerminalBar } from "@/components/TerminalBar";
-import { TERMINAL_BAR_HEIGHT } from "@/lib/layout";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { contribShades, languageColor } from "@/lib/theme";
 import {
   awards,
   bio,
-  bootLines,
   education,
   experience,
   identity,
@@ -31,9 +29,6 @@ import { useCommandPalette } from "@/hooks/useCommandPalette";
 import { buildPaletteItems } from "@/lib/palette";
 
 const TYPE_SPEED_MS = 22;
-const BOOT_STEP_MS = 400;
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Renders a number that counts up to `value` when it first appears. */
 function CountUp({ value }: { value: number }) {
@@ -43,26 +38,13 @@ function CountUp({ value }: { value: number }) {
 export default function Home() {
   const [now, setNow] = useState<Date | null>(null);
   const [typedLen, setTypedLen] = useState(0);
-
-  const [bootStep, setBootStep] = useState(0);
-  const [bootFading, setBootFading] = useState(false);
-  const [showBoot, setShowBoot] = useState(true);
-
-  const [scrolled, setScrolled] = useState(false);
-  const [scrollPct, setScrollPct] = useState(0);
-  const [spotlight, setSpotlight] = useState<{ x: number; y: number } | null>(null);
-  const rafPending = useRef(false);
-
-  const [showAvailTip, setShowAvailTip] = useState(false);
   const palette = useCommandPalette();
 
   const { data: github, status: ghStatus } = useGithubData();
 
-  // --- Clock -----------------------------------------------------------------
+  // Current date, resolved on the client only (keeps SSR output deterministic).
   useEffect(() => {
-    queueMicrotask(() => setNow(new Date())); // first tick off the sync effect path
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    queueMicrotask(() => setNow(new Date()));
   }, []);
 
   // --- Typing animation ------------------------------------------------------
@@ -73,49 +55,7 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // --- Boot sequence ---------------------------------------------------------
-  useEffect(() => {
-    const total = bootLines.length;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    for (let i = 0; i < total; i++) {
-      timers.push(setTimeout(() => setBootStep(i + 1), BOOT_STEP_MS * (i + 1)));
-    }
-    timers.push(setTimeout(() => setBootFading(true), BOOT_STEP_MS * total + 500));
-    timers.push(setTimeout(() => setShowBoot(false), BOOT_STEP_MS * total + 900));
-    return () => timers.forEach(clearTimeout);
-  }, []);
-
-  // --- Scroll progress + shrinking header ------------------------------------
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // --- Spotlight follows the cursor (rAF-throttled) --------------------------
-  const onMouseMove = useCallback((e: React.MouseEvent) => {
-    const x = e.clientX;
-    const y = e.clientY;
-    if (!rafPending.current) {
-      rafPending.current = true;
-      requestAnimationFrame(() => {
-        rafPending.current = false;
-        setSpotlight({ x, y });
-      });
-    }
-  }, []);
-
   // --- Derived / memoized rendering data -------------------------------------
-  const clock = now ? `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` : "";
-  const dateStr = now
-    ? `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`
-    : "";
-
   // Live contribution heat when the API has answered; otherwise a deterministic
   // placeholder grid so the card is never empty (offline, first paint, etc.).
   const contribCells = useMemo(() => {
@@ -150,94 +90,14 @@ export default function Home() {
 
   const paletteItems = useMemo(() => buildPaletteItems(navSections, socials), []);
 
-  const spotlightBg = `radial-gradient(650px circle at ${spotlight ? `${spotlight.x}px` : "50%"} ${
-    spotlight ? `${spotlight.y}px` : "0%"
-  }, rgba(56,189,248,.05), transparent 40%)`;
-
-  const bootTotal = bootLines.length;
-  const bootProgressPct = Math.round((bootStep / bootTotal) * 100);
-
   return (
     <>
-      {showBoot && (
-        <BootScreen
-          lines={bootLines.slice(0, bootStep)}
-          progressPct={bootProgressPct}
-          fading={bootFading}
-        />
-      )}
-
-      {/* Scroll progress bar */}
-      <div
-        className="fixed left-0 top-0 z-[101] h-0.5 bg-gradient-to-r from-accent to-green transition-[width] duration-100 ease-linear"
-        style={{ width: `${scrollPct}%` }}
-      />
-
       {palette.isOpen && <CommandPalette items={paletteItems} onClose={palette.close} />}
 
-      <div
-        onMouseMove={onMouseMove}
-        className="relative min-h-screen bg-bg"
-        style={{
-          backgroundImage:
-            "radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,.06), transparent), repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px, transparent 1px, transparent 24px)",
-        }}
-      >
-        <div className="pointer-events-none fixed inset-0 z-0" style={{ background: spotlightBg }} />
+      <div className="relative min-h-screen bg-bg">
+        <SiteHeader onOpenPalette={palette.open} />
 
-        <TerminalBar sticky branch="main" />
-
-        <div className="relative z-[1] mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-7">
-          {/* Sticky identity header */}
-          <header
-            className={`sticky z-[19] -mx-0.5 flex flex-wrap items-center gap-3 bg-[rgba(10,13,19,.92)] backdrop-blur-[6px] transition-[padding] duration-150 ease-in-out ${
-              scrolled ? "py-1.5" : "py-3.5"
-            }`}
-            style={{ top: TERMINAL_BAR_HEIGHT }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-accent">
-              <rect x="3" y="4" width="18" height="6" rx="1.2" />
-              <rect x="3" y="14" width="18" height="6" rx="1.2" />
-              <circle cx="7" cy="7" r="0.6" fill="currentColor" />
-              <circle cx="7" cy="17" r="0.6" fill="currentColor" />
-            </svg>
-            <span className="text-[19px] font-semibold tracking-[.02em]">JAEAH LEE</span>
-            <LiveDot />
-            <span className="relative">
-              <button
-                onClick={() => setShowAvailTip((s) => !s)}
-                className="flex min-h-11 cursor-pointer items-center border-none bg-transparent p-0 font-[inherit] text-xs uppercase tracking-[.08em] text-green"
-              >
-                {labels.available}
-              </button>
-              {showAvailTip && (
-                <div className="absolute left-0 top-[22px] z-30 whitespace-nowrap rounded-md border border-border-subtle bg-card px-3 py-2.5 text-[11.5px] normal-case tracking-normal text-text-dim shadow-[0_8px_24px_rgba(0,0,0,.4)]">
-                  {labels.availTip}
-                </div>
-              )}
-            </span>
-            <div className="ml-auto flex flex-wrap items-center gap-4.5 text-xs text-muted">
-              <span>
-                <span className="text-green">●</span> Live · {clock}
-                <span className="text-green [animation:pulse_1s_step-end_infinite]">▌</span>
-              </span>
-              <span>{labels.fullStack}</span>
-              <span>{labels.university}</span>
-              <span>{dateStr}</span>
-              <button
-                onClick={palette.open}
-                aria-label="Open command palette"
-                className="hover-accent flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-border-interactive bg-transparent px-2.5 text-[11px] tracking-[.04em] text-muted"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:hidden">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-                <span className="hidden sm:inline">⌘K</span>
-              </button>
-            </div>
-          </header>
-
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
           {/* Status line */}
           <div className="mb-5 flex items-center gap-2 border-y border-border px-0.5 py-2.5 text-[13px] text-green">
             <span>✓</span>
@@ -565,20 +425,10 @@ export default function Home() {
               <TagRow items={education.blockchainValley.tags} small className="mt-2.5" />
             </Card>
 
-            {/* Contact */}
-            <Card
-              id="contact"
-              delay={0.5}
-              className="flex flex-wrap items-center gap-7 px-5 py-3.5 text-xs text-muted lg:col-span-12"
-            >
-              <span>{labels.contact} —</span>
-              <ContactLink href={links.github} label="GitHub · Ruthgyeul" hint="G" />
-              <ContactLink href={links.linkedin} label="LinkedIn · leejaeah" hint="L" />
-              <ContactLink href={links.instagram} label="Instagram · jae.__.ah" hint="I" />
-              <span className="ml-auto">{labels.copyright}</span>
-            </Card>
           </div>
         </div>
+
+        <SiteFooter />
       </div>
     </>
   );
@@ -724,23 +574,6 @@ function SocialButton({ href, label }: { href: string; label: string }) {
       className="hover-accent flex-1 rounded-md border border-border-subtle bg-white/3 p-2.25 text-center text-xs text-text no-underline"
     >
       {label}
-    </a>
-  );
-}
-
-function ContactLink({ href, label, hint }: { href: string; label: string; hint: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="hover-accent flex items-center gap-1.5 text-text no-underline"
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-green" />
-      {label}
-      <span className="rounded-[3px] border border-border-pill px-[5px] py-px text-[10px] text-faint">
-        {hint}
-      </span>
     </a>
   );
 }
