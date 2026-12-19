@@ -53,10 +53,13 @@ export const socials = [
 
 export type SocialId = (typeof socials)[number]["id"];
 
+/** Areas of focus, most important first. */
+export const focusAreas = ["Web3", "Blockchain", "Cloud"] as const;
+
 /** Hero copy. */
 export const profile = {
   headline: "Full-Stack Developer",
-  focus: "Web3 · Blockchain · Cloud",
+  focus: focusAreas.join(" · "),
   availability: "Available for new opportunities",
   currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
 } as const;
