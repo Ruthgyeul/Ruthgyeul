@@ -45,7 +45,7 @@ export const profile = {
   headline: "Full-Stack Developer",
   focus: focusAreas.join(" · "),
   availability: "Available for new opportunities",
-  currently: "Blockchain Valley 6th Senior · Arbitrum & Hyperbolic Ambassador",
+  currently: "Blockchain Valley 6th Senior · Hyperbolic Ambassador",
 } as const;
 
 /** Landing-page introduction. */
@@ -281,8 +281,8 @@ export const experience: Experience[] = [
   {
     org: "Arbitrum",
     role: "Ambassador",
-    duration: "2025.02–Present",
-    current: true,
+    duration: "2025.02–2026.09",
+    current: false,
   },
   {
     org: "Hyperbolic",
