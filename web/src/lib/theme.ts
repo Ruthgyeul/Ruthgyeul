@@ -26,13 +26,16 @@ export const color = {
   lime: "#a3e635",
 } as const;
 
-/** GitHub contribution-graph heat shades (low → high). */
+/**
+ * Contribution-graph heat shades (low → high), a blue ramp that ends on the
+ * brand color (--color-brand in globals.css) so the graph matches the site.
+ */
 export const contribShades = [
-  "#161b26",
-  "#0e4429",
-  "#006d32",
-  "#26a641",
-  "#39d353",
+  "#171b24",
+  "#1b2d4d",
+  "#234a85",
+  "#336cc4",
+  "#5b8def",
 ] as const;
 
 /** GitHub's canonical per-language dot colors (subset we actually ship). */
