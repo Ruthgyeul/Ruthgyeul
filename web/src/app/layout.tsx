@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { toInlineScriptJson } from "@/lib/json";
 import { SITE_URL } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-mode";
 import "./globals.css";
@@ -163,7 +164,7 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: toInlineScriptJson(personJsonLd) }}
         />
         {children}
       </body>
