@@ -319,6 +319,10 @@ export const labels = {
   role: "Role",
   duration: "Duration",
   contact: "Contact",
+  contactTitle: "Get in touch",
+  contactBody:
+    "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
+  builtWith: "Built with Next.js · Self-hosted",
   copyright: "© 2026 Jaeah Lee",
   githubNote: "Live commit activity on",
   githubLive: "Live activity on GitHub",
