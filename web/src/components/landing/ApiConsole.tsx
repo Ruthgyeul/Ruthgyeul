@@ -68,7 +68,7 @@ export function ApiConsole({ host, entries }: { host: string; entries: readonly 
               onClick={() => setActiveIndex(index)}
               onKeyDown={onKeyDown}
               className={cn(
-                "min-h-9 shrink-0 rounded-md px-3 font-mono text-[13px] transition-colors",
+                "min-h-9 shrink-0 rounded-md px-2.5 font-mono text-xs transition-colors sm:px-3 sm:text-[13px]",
                 selected ? "bg-code-line text-code-fg" : "text-code-dim hover:text-code-fg",
               )}
             >
