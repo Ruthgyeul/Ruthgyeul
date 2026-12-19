@@ -42,7 +42,7 @@ export function OgImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ display: "flex", fontSize: 40, color: "#6b7280" }}>이재아 / Jaeah Lee</div>
+          <div style={{ display: "flex", fontSize: 40, color: "#6b7280" }}>Jaeah Lee</div>
           <div style={{ display: "flex", fontSize: 80, fontWeight: 700, lineHeight: 1.05 }}>
             Full-Stack Developer
           </div>
