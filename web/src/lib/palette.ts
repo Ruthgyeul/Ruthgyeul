@@ -1,8 +1,9 @@
 /**
  * Command-palette data model — pure functions, no React.
  *
- * Every entry is a plain link (an in-page `#anchor` or an external URL), so the
- * palette needs no per-item callbacks and works with standard link semantics.
+ * Every entry is a plain link (a page, an in-page `#anchor` or an external
+ * URL), so the palette needs no per-item callbacks and works with standard
+ * link semantics.
  */
 
 export interface PaletteItem {
@@ -15,9 +16,12 @@ export interface PaletteItem {
   keywords?: string;
 }
 
-interface SectionLike {
+/** An internal destination: a page path or an in-page anchor. */
+export interface PaletteLink {
   id: string;
   label: string;
+  href: string;
+  keywords?: string;
 }
 
 interface SocialLike {
@@ -28,22 +32,35 @@ interface SocialLike {
 }
 
 export const PALETTE_GROUPS = {
+  pages: "Pages",
   navigate: "Navigate",
   profiles: "Profiles",
 } as const;
 
-/** Build palette entries from the page sections and social profiles. */
-export function buildPaletteItems(
-  sections: readonly SectionLike[],
-  socials: readonly SocialLike[],
-): PaletteItem[] {
-  const navigation = sections.map<PaletteItem>((section) => ({
-    id: `section-${section.id}`,
-    label: `Go to ${section.label}`,
-    group: PALETTE_GROUPS.navigate,
-    href: `#${section.id}`,
-    external: false,
-  }));
+const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
+
+const fromLink = (prefix: string, group: string) => (link: PaletteLink): PaletteItem => ({
+  id: `${prefix}-${link.id}`,
+  label: link.label,
+  group,
+  href: link.href,
+  external: isExternal(link.href),
+  ...(link.keywords ? { keywords: link.keywords } : {}),
+});
+
+/**
+ * Build palette entries, grouped in display order: site pages, sections of
+ * the current page, then social profiles (which open in a new tab).
+ */
+export function buildPaletteItems({
+  pages = [],
+  sections = [],
+  socials = [],
+}: {
+  pages?: readonly PaletteLink[];
+  sections?: readonly PaletteLink[];
+  socials?: readonly SocialLike[];
+}): PaletteItem[] {
   const profiles = socials.map<PaletteItem>((social) => ({
     id: `social-${social.id}`,
     label: `${social.label} — ${social.handle}`,
@@ -51,7 +68,11 @@ export function buildPaletteItems(
     href: social.href,
     external: true,
   }));
-  return [...navigation, ...profiles];
+  return [
+    ...pages.map(fromLink("page", PALETTE_GROUPS.pages)),
+    ...sections.map(fromLink("section", PALETTE_GROUPS.navigate)),
+    ...profiles,
+  ];
 }
 
 /** Case-insensitive match on label, group and keywords; empty query matches all. */
