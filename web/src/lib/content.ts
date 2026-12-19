@@ -336,5 +336,4 @@ export const labels = {
   archived: "archived",
   fullStack: "Full-Stack Developer",
   university: "Inha University",
-  palettePlaceholder: "Search a place or action...",
 } as const satisfies Record<string, string>;

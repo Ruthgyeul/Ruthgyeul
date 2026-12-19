@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BootScreen } from "@/components/BootScreen";
-import { CommandPalette, type PaletteItem } from "@/components/CommandPalette";
+import { CommandPalette } from "@/components/CommandPalette";
 import { TerminalBar } from "@/components/TerminalBar";
 import { TERMINAL_BAR_HEIGHT } from "@/lib/layout";
 import { contribShades, languageColor } from "@/lib/theme";
@@ -17,6 +17,8 @@ import {
   learning,
   links,
   mainSkills,
+  navSections,
+  socials,
   statusLine,
   tools,
   whoami,
@@ -25,6 +27,8 @@ import { contributionLabel, relativeTime, WEEKDAY_SHORT } from "@/lib/format";
 import type { GithubLanguage, GithubRepo } from "@/lib/github-types";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useGithubData } from "@/hooks/useGithubData";
+import { useCommandPalette } from "@/hooks/useCommandPalette";
+import { buildPaletteItems } from "@/lib/palette";
 
 const TYPE_SPEED_MS = 22;
 const BOOT_STEP_MS = 400;
@@ -50,8 +54,7 @@ export default function Home() {
   const rafPending = useRef(false);
 
   const [showAvailTip, setShowAvailTip] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteQuery, setPaletteQuery] = useState("");
+  const palette = useCommandPalette();
 
   const { data: github, status: ghStatus } = useGithubData();
 
@@ -107,30 +110,6 @@ export default function Home() {
     }
   }, []);
 
-  // --- Keyboard: ⌘K / Ctrl-K palette, ESC close ------------------------------
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((o) => !o);
-        setPaletteQuery("");
-      } else if (e.key === "Escape" && paletteOpen) {
-        setPaletteOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [paletteOpen]);
-
-  const scrollToId = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 60;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-    setPaletteOpen(false);
-  }, []);
-
   // --- Derived / memoized rendering data -------------------------------------
   const clock = now ? `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` : "";
   const dateStr = now
@@ -169,21 +148,7 @@ export default function Home() {
     return { weekdayLabels, monthLabels };
   }, [now, github]);
 
-  const paletteItems: PaletteItem[] = useMemo(() => {
-    const all: PaletteItem[] = [
-      { label: "Go to Skills", tag: "Nav", run: () => scrollToId("sec-skills") },
-      { label: "Go to Education", tag: "Nav", run: () => scrollToId("sec-education") },
-      { label: "Go to Experience", tag: "Nav", run: () => scrollToId("sec-experience") },
-      { label: "Go to Repositories", tag: "Nav", run: () => scrollToId("sec-repos") },
-      { label: "Go to Awards", tag: "Nav", run: () => scrollToId("sec-awards") },
-      { label: "Go to Contact", tag: "Nav", run: () => scrollToId("sec-contact") },
-      { label: "GitHub — Ruthgyeul", tag: "Link", run: () => window.open(links.github, "_blank", "noopener,noreferrer") },
-      { label: "LinkedIn — leejaeah", tag: "Link", run: () => window.open(links.linkedin, "_blank", "noopener,noreferrer") },
-      { label: "Instagram — jae.__.ah", tag: "Link", run: () => window.open(links.instagram, "_blank", "noopener,noreferrer") },
-    ];
-    const q = paletteQuery.toLowerCase();
-    return all.filter((item) => item.label.toLowerCase().includes(q));
-  }, [paletteQuery, scrollToId]);
+  const paletteItems = useMemo(() => buildPaletteItems(navSections, socials), []);
 
   const spotlightBg = `radial-gradient(650px circle at ${spotlight ? `${spotlight.x}px` : "50%"} ${
     spotlight ? `${spotlight.y}px` : "0%"
@@ -208,15 +173,7 @@ export default function Home() {
         style={{ width: `${scrollPct}%` }}
       />
 
-      {paletteOpen && (
-        <CommandPalette
-          query={paletteQuery}
-          placeholder={labels.palettePlaceholder}
-          items={paletteItems}
-          onQueryChange={setPaletteQuery}
-          onClose={() => setPaletteOpen(false)}
-        />
-      )}
+      {palette.isOpen && <CommandPalette items={paletteItems} onClose={palette.close} />}
 
       <div
         onMouseMove={onMouseMove}
@@ -268,8 +225,8 @@ export default function Home() {
               <span>{labels.university}</span>
               <span>{dateStr}</span>
               <button
-                onClick={() => { setPaletteOpen(true); setPaletteQuery(""); }}
-                aria-label={labels.palettePlaceholder}
+                onClick={palette.open}
+                aria-label="Open command palette"
                 className="hover-accent flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-border-interactive bg-transparent px-2.5 text-[11px] tracking-[.04em] text-muted"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:hidden">
@@ -301,7 +258,7 @@ export default function Home() {
           {/* Dashboard grid */}
           <div className="dash-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:grid-flow-row-dense">
             {/* Profile card */}
-            <Card delay={0} className="flex flex-col gap-4 p-5.5 sm:col-span-2 lg:col-span-5 lg:row-span-2">
+            <Card id="about" delay={0} className="flex flex-col gap-4 p-5.5 sm:col-span-2 lg:col-span-5 lg:row-span-2">
               <div className="flex items-center gap-4">
                 <div
                   aria-hidden
@@ -327,7 +284,7 @@ export default function Home() {
             </Card>
 
             {/* Main stack */}
-            <Card id="sec-skills" delay={0.05} className="lg:col-span-4">
+            <Card id="skills" delay={0.05} className="lg:col-span-4">
               <SectionLabel className="mb-3.5">{labels.mainStack}</SectionLabel>
               <TagRow items={mainSkills} />
             </Card>
@@ -354,7 +311,7 @@ export default function Home() {
             </Card>
 
             {/* Awards */}
-            <Card id="sec-awards" delay={0.2} className="flex flex-col lg:col-span-3 lg:row-span-3">
+            <Card id="awards" delay={0.2} className="flex flex-col lg:col-span-3 lg:row-span-3">
               <SectionLabel className="mb-3.5">{labels.awards}</SectionLabel>
               <div className="flex flex-col gap-4 overflow-auto">
                 {awards.map((a, i) => (
@@ -545,7 +502,7 @@ export default function Home() {
 
             {/* Repositories — live from GitHub */}
             {github && github.repos.length > 0 && (
-              <Card id="sec-repos" delay={0.33} className="lg:col-span-12">
+              <Card id="open-source" delay={0.33} className="lg:col-span-12">
                 <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                   <SectionLabel>{labels.repositories}</SectionLabel>
                   <span className="flex items-center gap-1.5 text-[11px] text-green">
@@ -565,7 +522,7 @@ export default function Home() {
             )}
 
             {/* Experience */}
-            <Card id="sec-experience" delay={0.35} className="lg:col-span-9">
+            <Card id="experience" delay={0.35} className="lg:col-span-9">
               <SectionLabel className="mb-3.5">{labels.experience}</SectionLabel>
               <div className="flex flex-col">
                 <div className="hidden border-b border-border pb-2 text-[11px] uppercase tracking-[.05em] text-muted sm:grid sm:grid-cols-[2.4fr_1.6fr_1.4fr]">
@@ -593,7 +550,7 @@ export default function Home() {
             </Card>
 
             {/* Education */}
-            <Card id="sec-education" delay={0.4} className="lg:col-span-4">
+            <Card id="education" delay={0.4} className="lg:col-span-4">
               <SectionLabel className="mb-3.5">Inha University</SectionLabel>
               <div className="text-sm font-semibold">{education.degree.title}</div>
               <div className="mt-1 text-xs leading-[1.6] text-muted">{education.degree.note}</div>
@@ -610,7 +567,7 @@ export default function Home() {
 
             {/* Contact */}
             <Card
-              id="sec-contact"
+              id="contact"
               delay={0.5}
               className="flex flex-wrap items-center gap-7 px-5 py-3.5 text-xs text-muted lg:col-span-12"
             >
