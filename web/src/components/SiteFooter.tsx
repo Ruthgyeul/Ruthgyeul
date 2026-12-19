@@ -27,7 +27,7 @@ export function SiteFooter() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-4 text-sm text-fg no-underline transition-colors hover:border-line-strong hover:bg-white/[0.03] hover:text-fg"
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-4 text-sm text-fg no-underline transition-colors hover:border-line-strong hover:bg-surface hover:text-fg"
                 >
                   <SocialIcon id={social.id} />
                   <span className="font-medium">{social.label}</span>

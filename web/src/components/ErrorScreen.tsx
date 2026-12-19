@@ -41,14 +41,14 @@ export function ErrorScreen({
             <div className="mt-8 flex flex-wrap gap-3">
               {/* Plain anchor on purpose: a full reload cleanly resets error state. */}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/" className={`${buttonBase} bg-brand text-white hover:bg-brand-strong hover:text-white`}>
+              <a href="/" className={`${buttonBase} bg-fg text-bg hover:bg-fg/85 hover:text-bg`}>
                 Back to home
               </a>
               {onRetry && (
                 <button
                   type="button"
                   onClick={onRetry}
-                  className={`${buttonBase} border border-line-strong bg-white/[0.03] text-fg hover:bg-white/[0.07]`}
+                  className={`${buttonBase} border border-line-strong bg-bg text-fg hover:bg-surface`}
                 >
                   Try again
                 </button>

@@ -92,7 +92,7 @@ export function SiteHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
             <ThemeToggle />
             <a
               href="#contact"
-              className="hidden h-11 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white no-underline transition-colors hover:bg-brand-strong hover:text-white md:inline-flex"
+              className="hidden h-11 items-center rounded-lg bg-fg px-4 text-sm font-medium text-bg no-underline transition-colors hover:bg-fg/85 hover:text-bg md:inline-flex"
             >
               Contact
             </a>
