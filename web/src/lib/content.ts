@@ -382,7 +382,7 @@ export const labels = {
   availTip: "Average response time ~24h",
   mainStack: "Main Stack",
   tools: "Tools",
-  learning: "Learning",
+  learning: "Currently Learning",
   awards: "Award Log",
   inProgress: "In Progress",
   changes: "Changes:",
