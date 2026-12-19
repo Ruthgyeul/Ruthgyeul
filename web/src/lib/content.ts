@@ -59,13 +59,6 @@ export type SocialId = (typeof socials)[number]["id"];
 export const whoami =
   "Jaeah Lee — CS @ Inha University, full-stack developer across Web3, blockchain and cloud";
 
-export const bootLines = [
-  "Initializing kernel...",
-  "Loading modules...",
-  "Mounting portfolio.fs...",
-  "Ready.",
-];
-
 export const bio =
   "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
 
