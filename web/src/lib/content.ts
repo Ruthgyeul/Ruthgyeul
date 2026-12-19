@@ -339,6 +339,8 @@ export const educationEntries: EducationEntry[] = [
 
 export interface ErrorCopy {
   code: string;
+  /** HTTP reason phrase shown next to the code, e.g. "Not Found". */
+  status: string;
   title: string;
   message: string;
 }
@@ -347,11 +349,13 @@ export interface ErrorCopy {
 export const errorCopy = {
   notFound: {
     code: "404",
+    status: "Not Found",
     title: "Page not found",
     message: "The page you are looking for doesn't exist or has been moved.",
   },
   serverError: {
     code: "500",
+    status: "Internal Server Error",
     title: "Something went wrong",
     message: "An unexpected error occurred. Please try again in a moment.",
   },
