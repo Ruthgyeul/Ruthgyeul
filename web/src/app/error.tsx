@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ErrorScreen } from "@/components/ErrorScreen";
+import { useCurrentPath } from "@/hooks/useCurrentPath";
 import { errorCopy } from "@/lib/content";
 
 /**
@@ -9,10 +10,12 @@ import { errorCopy } from "@/lib/content";
  * (with a retry) instead of a blank page.
  */
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const path = useCurrentPath();
+
   useEffect(() => {
     // Surface the error for debugging; real logging can be wired here later.
     console.error(error);
   }, [error]);
 
-  return <ErrorScreen copy={errorCopy.serverError} onRetry={reset} />;
+  return <ErrorScreen copy={errorCopy.serverError} path={path || undefined} onRetry={reset} />;
 }

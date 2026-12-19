@@ -1,7 +1,7 @@
 import { identity } from "@/lib/content";
 
-/** Initials badge + name, linking to `href` (the top of the home page by default). */
-export function Wordmark({ href = "/#about", onClick }: { href?: string; onClick?: () => void }) {
+/** Initials badge + name, linking to `href` (the home page by default). */
+export function Wordmark({ href = "/", onClick }: { href?: string; onClick?: () => void }) {
   return (
     <a href={href} onClick={onClick} className="flex shrink-0 items-center gap-2.5 text-fg no-underline hover:text-fg">
       <span
