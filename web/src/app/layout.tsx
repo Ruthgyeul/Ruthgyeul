@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/64x64.png", sizes: "64x64", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
     ],
     shortcut: ["/favicon.ico"],
