@@ -341,6 +341,26 @@ export const educationEntries: EducationEntry[] = [
   },
 ];
 
+export interface ErrorCopy {
+  code: string;
+  title: string;
+  message: string;
+}
+
+/** Copy for the 404 and 500 screens. */
+export const errorCopy = {
+  notFound: {
+    code: "404",
+    title: "Page not found",
+    message: "The page you are looking for doesn't exist or has been moved.",
+  },
+  serverError: {
+    code: "500",
+    title: "Something went wrong",
+    message: "An unexpected error occurred. Please try again in a moment.",
+  },
+} as const satisfies Record<string, ErrorCopy>;
+
 /** Short UI strings used across the site. */
 export const labels = {
   available: "Available",

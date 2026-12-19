@@ -3,10 +3,11 @@
 import { useEffect, useId, useState } from "react";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
-import { identity, navSections, socials } from "@/lib/content";
+import { navSections, socials } from "@/lib/content";
 import { cn } from "./ui/cn";
 import { Container } from "./ui/Container";
 import { SocialIcon } from "./SocialIcon";
+import { Wordmark } from "./Wordmark";
 import { CloseIcon, MenuIcon, SearchIcon } from "./ui/icons";
 
 const HEADER_LINKS = navSections.filter((section) => section.inHeader);
@@ -50,15 +51,7 @@ export function SiteHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
         <Container className="flex h-16 items-center gap-4">
-          <a href="#about" onClick={closeMenu} className="flex shrink-0 items-center gap-2.5 text-fg no-underline hover:text-fg">
-            <span
-              aria-hidden
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-[13px] font-semibold text-brand-strong"
-            >
-              {identity.initials}
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">{identity.name}</span>
-          </a>
+          <Wordmark href="#about" onClick={closeMenu} />
 
           <nav aria-label="Primary" className="ml-auto hidden lg:block">
             <ul className="flex items-center gap-1">

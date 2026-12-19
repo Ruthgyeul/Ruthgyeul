@@ -1,61 +1,62 @@
-import type { ReactNode } from "react";
-import { TerminalBar } from "./TerminalBar";
+import type { ErrorCopy } from "@/lib/content";
+import { Container } from "./ui/Container";
+import { Wordmark } from "./Wordmark";
 
-interface DetailRow {
-  key: string;
-  value: string;
-  valueColor?: string;
-}
+const buttonBase =
+  "inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium no-underline transition-colors";
 
 /**
- * Shared terminal-styled error page used by both 404 and 500.
- * The visual language matches the approved 404/500 mockups.
+ * Shared layout for the 404 and 500 pages: wordmark header, status code,
+ * explanation and recovery actions. `detail` shows extra context such as the
+ * requested path; `onRetry` adds a "Try again" button (500 only).
  */
 export function ErrorScreen({
-  command,
-  code,
-  codeColor,
-  message,
-  details,
+  copy,
+  detail,
+  onRetry,
 }: {
-  command: ReactNode;
-  code: string;
-  codeColor: string;
-  message: string;
-  details: DetailRow[];
+  copy: ErrorCopy;
+  detail?: string;
+  onRetry?: () => void;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-bg">
-      <TerminalBar />
-      <div className="flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-[520px]">
-          <div className="mb-1.5 text-[13px] text-muted">
-            jaeah@ruthgyeul<span className="text-faint">:~$</span> {command}
+      <header className="border-b border-line">
+        <Container className="flex h-16 items-center">
+          <Wordmark href="/" />
+        </Container>
+      </header>
+
+      <main className="flex flex-1 items-center py-16">
+        <Container>
+          <div className="max-w-xl">
+            <p className="font-mono text-sm font-medium text-brand">Error {copy.code}</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{copy.title}</h1>
+            <p className="mt-4 text-base leading-relaxed text-fg-muted">{copy.message}</p>
+            {detail && (
+              <p className="mt-4 break-all rounded-lg border border-line bg-surface px-3 py-2 font-mono text-xs text-fg-subtle">
+                {detail}
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              {/* Plain anchor on purpose: a full reload cleanly resets error state. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/" className={`${buttonBase} bg-brand text-white hover:bg-brand-strong hover:text-white`}>
+                Back to home
+              </a>
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className={`${buttonBase} border border-line-strong bg-white/[0.03] text-fg hover:bg-white/[0.07]`}
+                >
+                  Try again
+                </button>
+              )}
+            </div>
           </div>
-          <div className="my-[18px] text-5xl font-bold leading-none sm:text-[64px]" style={{ color: codeColor }}>
-            {code}
-          </div>
-          <div className="mb-[18px] text-[15px] text-text-dim">{message}</div>
-          <div className="rounded-lg border border-border bg-card px-[18px] py-4 text-[12.5px] leading-[1.8] text-muted">
-            {details.map((d) => (
-              <div key={d.key}>
-                <span className="text-pink">{d.key}</span>:{" "}
-                <span style={{ color: d.valueColor }} className={d.valueColor ? "" : "text-lime"}>
-                  {d.value}
-                </span>
-              </div>
-            ))}
-          </div>
-          {/* Plain anchor on purpose: a full reload cleanly resets error state. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
-            href="/"
-            className="mt-[22px] inline-flex min-h-11 items-center rounded-md border border-border-overlay bg-white/3 px-4 text-[13px] text-text no-underline"
-          >
-            ← Back to home
-          </a>
-        </div>
-      </div>
+        </Container>
+      </main>
     </div>
   );
 }
