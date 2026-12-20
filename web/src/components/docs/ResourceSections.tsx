@@ -137,7 +137,11 @@ const sections: Record<ResourceId, () => ReactNode> = {
         {activities.map((item) => (
           <AttrRow key={`${item.org}-${item.role}`} term={item.duration}>
             <span className="font-medium text-fg">{item.org}</span> · {item.role}
-            <span className="mt-1 block text-fg-muted">{item.description}</span>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-fg-muted marker:text-fg-subtle">
+              {item.highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
             <ChipList items={item.tags} size="sm" className="mt-2" />
           </AttrRow>
         ))}

@@ -160,7 +160,7 @@ export const resources = [
         organization: item.org,
         role: item.role,
         period: item.duration,
-        description: item.description,
+        highlights: [...item.highlights],
         tags: [...item.tags],
       })),
   },
