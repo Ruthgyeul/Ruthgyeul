@@ -2,20 +2,32 @@ import type { ReactNode } from "react";
 import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
 import { getContent } from "@/lib/content";
-import { defaultLocale } from "@/lib/i18n/config";
+import { interpolate } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/config";
 import { SITE_HOST } from "@/lib/site";
 import { CodePanel, JsonCode } from "../ui/CodePanel";
 import { EndpointSection } from "./EndpointSection";
 
 /** A content-backed resource with its live JSON example (same builder as the endpoint). */
-export function StaticSection({ id, children }: { id: StaticResourceId; children: ReactNode }) {
+export function StaticSection({
+  id,
+  locale,
+  children,
+}: {
+  id: StaticResourceId;
+  locale: Locale;
+  children: ReactNode;
+}) {
   const resource = findStaticResource(id);
   if (!resource) return null;
 
   const path = resourcePath(resource);
-  const content = getContent(defaultLocale);
+  const content = getContent(locale);
+  const { example } = content.docs;
   const preview = previewPayload(resource.build(content));
-  const note = preview.total ? `Showing ${preview.shown} of ${preview.total} items` : "Full response";
+  const note = preview.total
+    ? interpolate(example.partialResponse, { shown: preview.shown ?? 0, total: preview.total })
+    : example.fullResponse;
 
   return (
     <EndpointSection
@@ -29,7 +41,7 @@ export function StaticSection({ id, children }: { id: StaticResourceId; children
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span>data · {note}</span>
               <a href={path} target="_blank" rel="noopener noreferrer" className="text-code-key no-underline hover:underline">
-                Open JSON ↗
+                {`${example.openJson} ↗`}
               </a>
             </span>
           }

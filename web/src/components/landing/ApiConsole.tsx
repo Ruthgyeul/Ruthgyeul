@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { interpolate } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { JsonValue } from "@/lib/json";
 import { JsonCode } from "../ui/CodePanel";
 import { cn } from "../ui/cn";
@@ -9,6 +11,8 @@ export interface ConsoleEntry {
   id: string;
   /** Endpoint path, e.g. "/api/v1/profile". */
   path: string;
+  /** Docs section for this endpoint, already localized. */
+  docsHref: string;
   value: JsonValue;
   /** Set when a long list was shortened for display. */
   shown?: number;
@@ -20,6 +24,7 @@ export interface ConsoleEntry {
  * endpoint returns. Tabs follow the WAI-ARIA pattern (arrow keys, Home/End).
  */
 export function ApiConsole({ host, entries }: { host: string; entries: readonly ConsoleEntry[] }) {
+  const { console: strings } = useI18n().ui;
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const baseId = useId();
@@ -50,7 +55,7 @@ export function ApiConsole({ host, entries }: { host: string; entries: readonly 
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-code-edge bg-code-bg shadow-raised">
-      <div role="tablist" aria-label="Endpoints" className="code-scroll flex gap-1 overflow-x-auto border-b border-code-line p-2">
+      <div role="tablist" aria-label={strings.tabs} className="code-scroll flex gap-1 overflow-x-auto border-b border-code-line p-2">
         {entries.map((entry, index) => {
           const selected = index === activeIndex;
           return (
@@ -88,7 +93,7 @@ export function ApiConsole({ host, entries }: { host: string; entries: readonly 
         </div>
         <pre
           tabIndex={0}
-          aria-label={`Response for ${active.path}`}
+          aria-label={interpolate(strings.response, { path: active.path })}
           className="code-scroll m-0 h-[21rem] overflow-y-auto overflow-x-hidden px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-code-fg sm:text-[13px]"
         >
           <code>
@@ -97,10 +102,12 @@ export function ApiConsole({ host, entries }: { host: string; entries: readonly 
         </pre>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-code-line px-4 py-3 font-mono text-xs text-code-dim">
           <span>
-            {active.total ? `data · ${active.shown} of ${active.total} items` : "data · full response"}
+            {active.total
+              ? interpolate(strings.partialResponse, { shown: active.shown ?? 0, total: active.total })
+              : strings.fullResponse}
           </span>
-          <a href={`/docs#${active.id}`} className="text-code-key no-underline hover:underline">
-            Read the docs →
+          <a href={active.docsHref} className="text-code-key no-underline hover:underline">
+            {`${strings.readDocs} →`}
           </a>
         </div>
       </div>

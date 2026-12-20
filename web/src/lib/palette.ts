@@ -31,11 +31,12 @@ interface SocialLike {
   href: string;
 }
 
-export const PALETTE_GROUPS = {
-  pages: "Pages",
-  navigate: "Navigate",
-  profiles: "Profiles",
-} as const;
+/** Display names of the palette groups, supplied per locale. */
+export interface PaletteGroups {
+  pages: string;
+  navigate: string;
+  profiles: string;
+}
 
 const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
 
@@ -53,10 +54,12 @@ const fromLink = (prefix: string, group: string) => (link: PaletteLink): Palette
  * the current page, then social profiles (which open in a new tab).
  */
 export function buildPaletteItems({
+  groups,
   pages = [],
   sections = [],
   socials = [],
 }: {
+  groups: PaletteGroups;
   pages?: readonly PaletteLink[];
   sections?: readonly PaletteLink[];
   socials?: readonly SocialLike[];
@@ -64,13 +67,13 @@ export function buildPaletteItems({
   const profiles = socials.map<PaletteItem>((social) => ({
     id: `social-${social.id}`,
     label: `${social.label} — ${social.handle}`,
-    group: PALETTE_GROUPS.profiles,
+    group: groups.profiles,
     href: social.href,
     external: true,
   }));
   return [
-    ...pages.map(fromLink("page", PALETTE_GROUPS.pages)),
-    ...sections.map(fromLink("section", PALETTE_GROUPS.navigate)),
+    ...pages.map(fromLink("page", groups.pages)),
+    ...sections.map(fromLink("section", groups.navigate)),
     ...profiles,
   ];
 }

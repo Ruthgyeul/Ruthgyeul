@@ -11,7 +11,9 @@
  * Only public information already shown on the site may appear here.
  */
 
-import { socials, type SiteContent } from "../content";
+import { getContent, socials, type SiteContent } from "../content";
+import type { Locale } from "../i18n/config";
+import type { PaletteLink } from "../palette";
 import type { JsonValue } from "../json";
 
 /** Path prefix of the static JSON endpoints. */
@@ -174,4 +176,15 @@ export function getResource(id: ResourceId): Resource {
   const resource = resources.find((entry) => entry.id === id);
   if (!resource) throw new Error(`Unknown resource: ${id}`);
   return resource;
+}
+
+/** ⌘K palette entries for every resource: "<title> — /<id>", searchable by summary. */
+export function resourcePaletteLinks(locale: Locale, hrefFor: (id: ResourceId) => string): PaletteLink[] {
+  const { docs } = getContent(locale);
+  return resources.map((resource) => ({
+    id: resource.id,
+    label: `${docs.resources[resource.id].title} — /${resource.id}`,
+    href: hrefFor(resource.id),
+    keywords: docs.resources[resource.id].summary,
+  }));
 }

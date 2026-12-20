@@ -1,5 +1,8 @@
+"use client";
+
 import type { ErrorCopy } from "@/lib/content";
-import { defaultLocale, localizedPath } from "@/lib/i18n/config";
+import { localizedPath } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "./ui/cn";
 import { CodePanel, JsonCode } from "./ui/CodePanel";
@@ -24,6 +27,8 @@ export function ErrorScreen({
   path?: string;
   onRetry?: () => void;
 }) {
+  const { locale, ui } = useI18n();
+
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="border-b border-line">
@@ -43,9 +48,11 @@ export function ErrorScreen({
             <p className="mt-4 text-base leading-relaxed text-fg-muted">{copy.message}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {/* Plain anchors on purpose: a full reload cleanly resets error state. */}
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/" className={cn(buttonBase, "bg-fg text-bg hover:bg-fg/85 hover:text-bg")}>
-                Back to home
+              <a
+                href={localizedPath(locale, "/")}
+                className={cn(buttonBase, "bg-fg text-bg hover:bg-fg/85 hover:text-bg")}
+              >
+                {ui.actions.backHome}
               </a>
               {onRetry ? (
                 <button
@@ -53,11 +60,14 @@ export function ErrorScreen({
                   onClick={onRetry}
                   className={cn(buttonBase, "border border-line-strong bg-bg text-fg hover:bg-surface")}
                 >
-                  Try again
+                  {ui.actions.tryAgain}
                 </button>
               ) : (
-                <a href={localizedPath(defaultLocale, "/docs")} className={cn(buttonBase, "border border-line-strong bg-bg text-fg hover:bg-surface")}>
-                  Open the docs
+                <a
+                  href={localizedPath(locale, "/docs")}
+                  className={cn(buttonBase, "border border-line-strong bg-bg text-fg hover:bg-surface")}
+                >
+                  {ui.actions.openDocs}
                 </a>
               )}
             </div>

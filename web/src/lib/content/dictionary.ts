@@ -11,6 +11,7 @@
 
 import type { ResourceCopy, ResourceId } from "../api/resources";
 import type { PluralForms } from "../i18n/format";
+import type { PaletteGroups } from "../palette";
 import type {
   ActivityId,
   AwardId,
@@ -71,7 +72,7 @@ export interface UiDictionary {
     placeholder: string;
     results: string;
     noResults: string;
-    groups: { pages: string; navigate: string; profiles: string };
+    groups: PaletteGroups;
   };
   /** Buttons and links on the error screens. */
   actions: {

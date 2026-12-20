@@ -1,7 +1,7 @@
 import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
 import { getContent, links } from "@/lib/content";
-import { defaultLocale } from "@/lib/i18n/config";
+import { localizedPath, type Locale } from "@/lib/i18n/config";
 import { SITE_HOST } from "@/lib/site";
 import { SocialIcon } from "../SocialIcon";
 import { Avatar } from "../ui/Avatar";
@@ -14,20 +14,28 @@ import { ApiConsole, type ConsoleEntry } from "./ApiConsole";
 /** Endpoints offered as tabs in the hero console, in tab order. */
 const CONSOLE_RESOURCES = ["profile", "awards", "experience", "stack"] as const satisfies readonly StaticResourceId[];
 
-const content = getContent(defaultLocale);
-const { educationEntries, identity, labels, landing, profile } = content;
-
-/** Built on the server from the same registry the API serves. */
-const consoleEntries: ConsoleEntry[] = CONSOLE_RESOURCES.flatMap((id) => {
-  const resource = findStaticResource(id);
-  if (!resource) return [];
-  return [{ id, path: resourcePath(resource), ...previewPayload(resource.build(content)) }];
-});
-
-const school = educationEntries[0]?.org;
+/** Console tabs, built on the server from the same registry the API serves. */
+function consoleEntries(locale: Locale): ConsoleEntry[] {
+  const content = getContent(locale);
+  return CONSOLE_RESOURCES.flatMap((id) => {
+    const resource = findStaticResource(id);
+    if (!resource) return [];
+    return [
+      {
+        id,
+        path: resourcePath(resource),
+        docsHref: localizedPath(locale, `/docs#${id}`),
+        ...previewPayload(resource.build(content)),
+      },
+    ];
+  });
+}
 
 /** Introduction: name, what I do, the main call to action and a live API preview. */
-export function Hero() {
+export function Hero({ locale }: { locale: Locale }) {
+  const { educationEntries, identity, labels, landing, profile } = getContent(locale);
+  const school = educationEntries[0]?.org;
+
   return (
     <section aria-labelledby="hero-heading" className="pb-14 pt-10 sm:pb-20 sm:pt-16">
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:gap-14">
@@ -49,7 +57,7 @@ export function Hero() {
           <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg">{landing.subhead}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ButtonLink href="/docs" variant="primary">
+            <ButtonLink href={localizedPath(locale, "/docs")} variant="primary">
               {landing.primaryAction}
               <ArrowRightIcon size={16} />
             </ButtonLink>
@@ -63,7 +71,7 @@ export function Hero() {
           </StatusBadge>
         </div>
 
-        <ApiConsole host={SITE_HOST} entries={consoleEntries} />
+        <ApiConsole host={SITE_HOST} entries={consoleEntries(locale)} />
       </Container>
     </section>
   );

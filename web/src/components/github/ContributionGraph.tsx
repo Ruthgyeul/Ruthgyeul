@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { getContent } from "@/lib/content";
 import { contributionLabel, monthName, weekdayNames } from "@/lib/format";
-import { defaultLocale } from "@/lib/i18n/config";
+import { interpolate } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { COLUMNS, ROWS } from "@/lib/github";
 import type { GithubPayload } from "@/lib/github-types";
 import { contribShades } from "@/lib/theme";
@@ -12,9 +12,6 @@ import { contribShades } from "@/lib/theme";
 const LABELED_ROWS = new Set([1, 3, 5]);
 
 type GraphData = Pick<GithubPayload, "cells" | "counts" | "dates" | "monthLabels" | "totalLastYear">;
-
-const { format, locale } = getContent(defaultLocale);
-const contributionMessages = { none: format.noContributions, some: format.contributions };
 
 const shadeFor = (level: number): string => contribShades[level] ?? contribShades[0];
 
@@ -25,6 +22,8 @@ const shadeFor = (level: number): string => contribShades[level] ?? contribShade
  * scrolled to the right so the most recent weeks are visible first.
  */
 export function ContributionGraph({ data }: { data: GraphData }) {
+  const { format, locale, ui } = useI18n();
+  const contributionMessages = { none: format.noContributions, some: format.contributions };
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,7 +60,7 @@ export function ContributionGraph({ data }: { data: GraphData }) {
             </div>
             <div
               role="img"
-              aria-label={`GitHub contribution graph: ${data.totalLastYear} contributions in the last year`}
+              aria-label={interpolate(ui.github.graph, { count: data.totalLastYear })}
               className="grid gap-[3px]"
               style={{ gridTemplateColumns: `repeat(${COLUMNS}, 1fr)` }}
             >
@@ -78,11 +77,11 @@ export function ContributionGraph({ data }: { data: GraphData }) {
         </div>
       </div>
       <div aria-hidden className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-fg-subtle">
-        <span className="mr-1">Less</span>
+        <span className="mr-1">{ui.github.less}</span>
         {contribShades.map((shade) => (
           <span key={shade} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: shade }} />
         ))}
-        <span className="ml-1">More</span>
+        <span className="ml-1">{ui.github.more}</span>
       </div>
     </div>
   );

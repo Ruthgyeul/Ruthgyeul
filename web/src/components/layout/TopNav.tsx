@@ -2,8 +2,9 @@
 
 import { useMemo } from "react";
 import { useCommandPalette } from "@/hooks/useCommandPalette";
-import { getContent, links, socials, type SitePageId } from "@/lib/content";
-import { defaultLocale } from "@/lib/i18n/config";
+import { links, socials, type SitePageId } from "@/lib/content";
+import { localizedPath } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { buildPaletteItems, type PaletteLink } from "@/lib/palette";
 import { CommandPalette } from "../CommandPalette";
 import { ThemeToggle } from "../ThemeToggle";
@@ -11,9 +12,6 @@ import { Wordmark } from "../Wordmark";
 import { cn } from "../ui/cn";
 import { Container, type ContainerWidth } from "../ui/Container";
 import { ArrowUpRightIcon, SearchIcon } from "../ui/icons";
-
-const { sitePages } = getContent(defaultLocale);
-const NAV_PAGES = sitePages.filter((page) => page.id !== "home");
 
 /**
  * Sticky top bar shared by every page: wordmark, page links, GitHub, the ⌘K
@@ -29,17 +27,22 @@ export function TopNav({
   sections?: readonly PaletteLink[];
   width?: ContainerWidth;
 }) {
+  const { locale, sitePages, ui } = useI18n();
   const palette = useCommandPalette();
+  const pages = useMemo(
+    () => sitePages.map((page) => ({ id: page.id, label: page.label, href: localizedPath(locale, page.href) })),
+    [locale, sitePages],
+  );
+  const navPages = pages.filter((page) => page.id !== "home");
   const paletteItems = useMemo(
     () =>
       buildPaletteItems({
-        pages: sitePages
-          .filter((page) => page.id !== current)
-          .map((page) => ({ id: page.id, label: page.label, href: page.href })),
+        groups: ui.palette.groups,
+        pages: pages.filter((page) => page.id !== current),
         sections,
         socials,
       }),
-    [current, sections],
+    [current, pages, sections, ui.palette.groups],
   );
 
   return (
@@ -48,9 +51,9 @@ export function TopNav({
         <Container width={width} className="flex h-16 items-center gap-2 sm:gap-3">
           <Wordmark />
 
-          <nav aria-label="Primary" className="ml-auto flex items-center sm:ml-4">
+          <nav aria-label={ui.nav.primary} className="ml-auto flex items-center sm:ml-4">
             <ul className="flex items-center gap-1">
-              {NAV_PAGES.map((page) => (
+              {navPages.map((page) => (
                 <li key={page.id}>
                   <a
                     href={page.href}
@@ -82,11 +85,11 @@ export function TopNav({
             <button
               type="button"
               onClick={palette.open}
-              aria-label="Open command palette"
+              aria-label={ui.nav.openPalette}
               className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-line px-3 text-sm text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
             >
               <SearchIcon size={16} />
-              <span className="hidden md:inline">Search</span>
+              <span className="hidden md:inline">{ui.nav.search}</span>
               <kbd className="hidden rounded border border-line-strong px-1.5 font-mono text-[10px] text-fg-subtle md:inline">
                 ⌘K
               </kbd>

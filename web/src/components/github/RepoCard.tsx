@@ -1,16 +1,16 @@
-import { getContent } from "@/lib/content";
-import { defaultLocale } from "@/lib/i18n/config";
+"use client";
+
 import { relativeTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { GithubRepo } from "@/lib/github-types";
 import { languageColor } from "@/lib/theme";
 import { CardLink } from "../ui/Card";
 import { Chip } from "../ui/Chip";
 import { RepoIcon, StarIcon } from "../ui/icons";
 
-const { labels, locale } = getContent(defaultLocale);
-
 /** Tile for one public repository from the live GitHub feed. */
 export function RepoCard({ repo }: { repo: GithubRepo }) {
+  const { labels, locale } = useI18n();
   return (
     <CardLink href={repo.url} className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2">
