@@ -1,4 +1,8 @@
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+// Pretendard for Korean pages, bundled from npm. The dynamic-subset build
+// splits the font into unicode-range slices, so a page downloads only the
+// slices its text uses; other locales never reference the font.
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 /**
  * Self-hosted fonts, shared by the locale layout and the global 404 page.
@@ -8,6 +12,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
  *
  * - IBM Plex Sans: all UI and body copy.
  * - IBM Plex Mono: endpoints, code panels and small metadata.
+ * - Pretendard Variable: Korean pages (see html:lang(ko) in globals.css).
  */
 const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],

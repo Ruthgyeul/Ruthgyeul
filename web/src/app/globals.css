@@ -5,8 +5,8 @@
  * theme-specific classes.
  *
  * Only GitHub's per-language dot colors are computed at runtime (see
- * src/lib/theme.ts). Font families come from next/font (see
- * src/app/layout.tsx) through CSS variables.
+ * src/lib/theme.ts). Font families come from src/app/fonts.ts through CSS
+ * variables.
  */
 
 @import "tailwindcss";
@@ -95,10 +95,17 @@
   --heat-4: #a3aef5;
 }
 
-@theme inline {
+/*
+ * Font stacks are regular (not inline) theme variables, so `font-sans` and
+ * `font-mono` read them at runtime and a locale can swap them (see the
+ * html:lang(ko) rule below).
+ */
+@theme {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
 
+@theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -146,6 +153,19 @@
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /*
+   * Korean pages: Pretendard leads the sans stack, so Hangul and the Latin
+   * words mixed into it share one design, and covers Hangul in code panels.
+   * Lines break between words rather than inside them (keep-all), wrapping a
+   * word only when it cannot fit at all. Other locales never load Pretendard.
+   */
+  html:lang(ko) {
+    --font-sans: "Pretendard Variable", var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-plex-mono), "Pretendard Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   body {

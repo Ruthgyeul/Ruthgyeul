@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { langQuery } from "./api/locale";
 import { API_BASE } from "./api/resources";
 import { getContent, sharedIdentity } from "./content";
 import type { Locale } from "./i18n/config";
@@ -44,6 +45,26 @@ function avatarDataUrl(): string {
   return `data:image/jpeg;base64,${bytes.toString("base64")}`;
 }
 
+/**
+ * ImageResponse's built-in font has no Hangul, and passing `fonts` replaces
+ * it, so Pretendard (OTF: the renderer cannot read WOFF2) is loaded only for
+ * cards whose text contains Hangul; other cards keep the default font.
+ */
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+
+const PRETENDARD_WEIGHTS = { Regular: 400, SemiBold: 600, Bold: 700 } as const;
+
+function fontsFor(texts: readonly string[]) {
+  if (!texts.some((text) => HANGUL.test(text))) return undefined;
+  const dir = join(process.cwd(), "node_modules", "pretendard", "dist", "public", "static");
+  return Object.entries(PRETENDARD_WEIGHTS).map(([style, weight]) => ({
+    name: "Pretendard",
+    data: readFileSync(join(dir, `Pretendard-${style}.otf`)),
+    weight,
+    style: "normal" as const,
+  }));
+}
+
 /** One `"key": "value"` line of the JSON preview. */
 function JsonLine({ name, value }: { name: string; value: string }) {
   return (
@@ -57,6 +78,7 @@ function JsonLine({ name, value }: { name: string; value: string }) {
 
 export function OgImage(locale: Locale) {
   const { identity, landing, profile } = getContent(locale);
+  const fonts = fontsFor([identity.name, profile.headline, landing.headline, profile.focus]);
   return new ImageResponse(
     (
       <div
@@ -95,7 +117,7 @@ export function OgImage(locale: Locale) {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", color: OG_COLORS.codeDim }}>
-            <span style={{ display: "flex" }}>{`GET ${SITE_HOST}${API_BASE}/profile`}</span>
+            <span style={{ display: "flex" }}>{`GET ${SITE_HOST}${API_BASE}/profile${langQuery(locale)}`}</span>
             <span style={{ display: "flex", color: OG_COLORS.success }}>200 OK</span>
           </div>
           <div style={{ display: "flex", color: OG_COLORS.codeFg }}>{"{"}</div>
@@ -105,6 +127,6 @@ export function OgImage(locale: Locale) {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, ...(fonts ? { fonts } : {}) },
   );
 }
