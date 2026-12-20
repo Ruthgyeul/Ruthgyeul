@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { findStaticResource, staticResources } from "@/lib/api/resources";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 
 /**
  * GET /api/v1/<resource> — static JSON for one resource from the registry.
@@ -22,5 +24,5 @@ export async function GET(_request: Request, context: { params: Promise<{ resour
   if (!resource) {
     return NextResponse.json({ success: false, error: "Resource not found" }, { status: 404 });
   }
-  return NextResponse.json({ success: true, data: resource.build() });
+  return NextResponse.json({ success: true, data: resource.build(getContent(defaultLocale)) });
 }

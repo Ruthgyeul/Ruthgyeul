@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { SITE_HOST } from "@/lib/site";
 import { CodePanel, JsonCode } from "../ui/CodePanel";
 import { EndpointSection } from "./EndpointSection";
@@ -11,12 +13,14 @@ export function StaticSection({ id, children }: { id: StaticResourceId; children
   if (!resource) return null;
 
   const path = resourcePath(resource);
-  const preview = previewPayload(resource.build());
+  const content = getContent(defaultLocale);
+  const preview = previewPayload(resource.build(content));
   const note = preview.total ? `Showing ${preview.shown} of ${preview.total} items` : "Full response";
 
   return (
     <EndpointSection
       resource={resource}
+      copy={content.docs.resources[id]}
       example={
         <CodePanel
           label={`GET ${SITE_HOST}${path}`}

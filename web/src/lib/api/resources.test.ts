@@ -3,12 +3,13 @@ import { getContent, socials } from "../content";
 import { defaultLocale } from "../i18n/config";
 import { API_BASE, findStaticResource, resourcePath, resources, staticResources } from "./resources";
 
-const { activities, awards, educationEntries, experience, identity, projects } = getContent(defaultLocale);
+const content = getContent(defaultLocale);
+const { activities, awards, docs, educationEntries, experience, identity, projects } = content;
 
 const build = (id: string) => {
   const resource = findStaticResource(id);
   if (!resource) throw new Error(`missing resource ${id}`);
-  return resource.build();
+  return resource.build(content);
 };
 
 describe("resource registry", () => {
@@ -28,8 +29,15 @@ describe("resource registry", () => {
 
   it("builds JSON-serializable payloads for every static resource", () => {
     for (const resource of staticResources) {
-      const payload = resource.build();
+      const payload = resource.build(content);
       expect(JSON.parse(JSON.stringify(payload))).toEqual(payload);
+    }
+  });
+
+  it("has a title and summary for every resource", () => {
+    for (const resource of resources) {
+      expect(docs.resources[resource.id].title).not.toBe("");
+      expect(docs.resources[resource.id].summary).not.toBe("");
     }
   });
 

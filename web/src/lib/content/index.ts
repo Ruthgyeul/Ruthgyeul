@@ -98,6 +98,8 @@ export interface SiteContent {
   focusAreas: readonly string[];
   bio: string;
   landing: Omit<Dictionary["landing"], "workAreas">;
+  /** API reference copy, including each resource's title and summary. */
+  docs: Dictionary["docs"];
   workAreas: readonly WorkArea[];
   mainSkills: readonly string[];
   tools: readonly string[];
@@ -125,7 +127,7 @@ export function formatPeriod(period: Period, labels: Pick<Labels, "present" | "o
 const isOngoing = (period: Period): boolean => period.to === PERIOD_STATUS.present;
 
 function buildContent(locale: Locale, dict: Dictionary): SiteContent {
-  const { ui, landing, profile, activities } = dict;
+  const { ui, landing, docs, profile, activities } = dict;
   const { workAreas, ...landingCopy } = landing;
   const focusAreas = shared.focusAreaIds.map((id) => profile.focusAreas[id]);
   const labels: Labels = { ...ui.labels, copyright: interpolate(ui.labels.copyright, { name: profile.name }) };
@@ -142,6 +144,7 @@ function buildContent(locale: Locale, dict: Dictionary): SiteContent {
     focusAreas,
     bio: profile.bio,
     landing: landingCopy,
+    docs,
     workAreas: shared.workAreas.map((area) => ({ ...area, ...workAreas[area.id] })),
     mainSkills: shared.mainSkills,
     tools: shared.tools,

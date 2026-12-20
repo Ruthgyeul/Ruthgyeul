@@ -14,14 +14,16 @@ import { ApiConsole, type ConsoleEntry } from "./ApiConsole";
 /** Endpoints offered as tabs in the hero console, in tab order. */
 const CONSOLE_RESOURCES = ["profile", "awards", "experience", "stack"] as const satisfies readonly StaticResourceId[];
 
+const content = getContent(defaultLocale);
+const { educationEntries, identity, labels, landing, profile } = content;
+
 /** Built on the server from the same registry the API serves. */
 const consoleEntries: ConsoleEntry[] = CONSOLE_RESOURCES.flatMap((id) => {
   const resource = findStaticResource(id);
   if (!resource) return [];
-  return [{ id, path: resourcePath(resource), ...previewPayload(resource.build()) }];
+  return [{ id, path: resourcePath(resource), ...previewPayload(resource.build(content)) }];
 });
 
-const { educationEntries, identity, labels, landing, profile } = getContent(defaultLocale);
 const school = educationEntries[0]?.org;
 
 /** Introduction: name, what I do, the main call to action and a live API preview. */

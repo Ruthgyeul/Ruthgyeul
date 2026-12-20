@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { resourcePath, type Resource } from "@/lib/api/resources";
+import { resourcePath, type Resource, type ResourceCopy } from "@/lib/api/resources";
 import { MethodBadge } from "../ui/MethodBadge";
 
 /**
@@ -9,11 +9,13 @@ import { MethodBadge } from "../ui/MethodBadge";
  */
 export function EndpointSection({
   resource,
+  copy,
   example,
   children,
   after,
 }: {
   resource: Resource;
+  copy: ResourceCopy;
   example: ReactNode;
   children?: ReactNode;
   after?: ReactNode;
@@ -28,9 +30,9 @@ export function EndpointSection({
             <code className="font-mono text-[15px] text-fg">{resourcePath(resource)}</code>
           </p>
           <h2 id={headingId} className="mt-3 text-2xl font-semibold tracking-tight text-fg">
-            {resource.title}
+            {copy.title}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{resource.summary}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{copy.summary}</p>
           {children}
         </div>
         <div className="min-w-0 xl:sticky xl:top-24 xl:self-start">{example}</div>

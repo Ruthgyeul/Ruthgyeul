@@ -6,13 +6,17 @@ import { PageFooter } from "@/components/layout/PageFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { TopNav } from "@/components/layout/TopNav";
 import { resources } from "@/lib/api/resources";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
+
+const { docs } = getContent(defaultLocale);
 
 /** Reference sections offered in the ⌘K palette from the landing page. */
 const paletteSections = resources.map((resource) => ({
   id: resource.id,
-  label: `${resource.title} — /${resource.id}`,
+  label: `${docs.resources[resource.id].title} — /${resource.id}`,
   href: `/docs#${resource.id}`,
-  keywords: resource.summary,
+  keywords: docs.resources[resource.id].summary,
 }));
 
 /** L1 — landing page that introduces me and leads into the reference (/docs). */

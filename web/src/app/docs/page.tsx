@@ -10,7 +10,7 @@ import { getContent } from "@/lib/content";
 import { defaultLocale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
-const { bio, identity } = getContent(defaultLocale);
+const { bio, docs, identity } = getContent(defaultLocale);
 const INTRO_ID = "introduction";
 
 export const metadata: Metadata = {
@@ -23,9 +23,9 @@ const navItems = resources.map((resource) => ({ id: resource.id, label: `/${reso
 
 const paletteSections = resources.map((resource) => ({
   id: resource.id,
-  label: `${resource.title} — /${resource.id}`,
+  label: `${docs.resources[resource.id].title} — /${resource.id}`,
   href: `#${resource.id}`,
-  keywords: resource.summary,
+  keywords: docs.resources[resource.id].summary,
 }));
 
 /** C2 — the whole portfolio documented as an API reference. */

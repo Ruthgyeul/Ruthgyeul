@@ -9,6 +9,7 @@
  * `src/lib/i18n/format.ts`; count-dependent strings are `PluralForms`.
  */
 
+import type { ResourceCopy, ResourceId } from "../api/resources";
 import type { PluralForms } from "../i18n/format";
 import type {
   ActivityId,
@@ -42,7 +43,6 @@ export interface UiDictionary {
     statStars: string;
     viewProfile: string;
     githubUnavailable: string;
-    contactBody: string;
     /** Copyright line; `{name}` is the profile name. */
     copyright: string;
     repositories: string;
@@ -98,6 +98,12 @@ export interface ProfileDictionary {
   education: Record<EducationId, { org: string; title: string; note: string }>;
 }
 
+/** API reference copy. */
+export interface DocsDictionary {
+  /** Heading and summary of every resource in the registry (src/lib/api/resources.ts). */
+  resources: Record<ResourceId, ResourceCopy>;
+}
+
 /** Clubs, communities and events. */
 export type ActivitiesDictionary = Record<
   ActivityId,
@@ -112,6 +118,7 @@ export type ActivitiesDictionary = Record<
 export interface Dictionary {
   ui: UiDictionary;
   landing: LandingDictionary;
+  docs: DocsDictionary;
   profile: ProfileDictionary;
   activities: ActivitiesDictionary;
 }

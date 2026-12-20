@@ -13,7 +13,7 @@ import { ExternalLink } from "../ui/ExternalLink";
 import { AttrList, AttrRow } from "./AttrList";
 import { EndpointSection } from "./EndpointSection";
 
-const { labels } = getContent(defaultLocale);
+const { docs, labels } = getContent(defaultLocale);
 const resource = getResource("github");
 
 /** The headline fields of the live payload, shown as the response example. */
@@ -46,7 +46,7 @@ export function GithubSection() {
   );
 
   return (
-    <EndpointSection resource={resource} example={example} after={<GithubOverview status={status} data={data} />}>
+    <EndpointSection resource={resource} copy={docs.resources.github} example={example} after={<GithubOverview status={status} data={data} />}>
       <AttrList>
         <AttrRow term="source">GitHub contribution calendar and REST API, proxied by this site</AttrRow>
         <AttrRow term="scope">Public, non-fork repositories only — private work is never listed</AttrRow>
