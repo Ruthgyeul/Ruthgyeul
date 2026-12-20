@@ -30,7 +30,7 @@ const plexMono = IBM_Plex_Mono({
 
 const TITLE = "Jaeah Lee — Full-Stack Developer";
 const DESCRIPTION =
-  "Jaeah Lee — full-stack developer working across Web3, blockchain and cloud. Computer Science and Engineering at Inha University. Building production services, smart contracts and dApps.";
+  "Jaeah Lee — full-stack developer building web products end to end: Next.js and React interfaces, Node.js and Spring backends, Solidity smart contracts and cloud infrastructure. Computer Science and Engineering at Inha University.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,6 +48,8 @@ export const metadata: Metadata = {
     "Jaeah Lee",
     "Ruthgyeul",
     "full-stack developer",
+    "frontend",
+    "backend",
     "Web3",
     "blockchain",
     "smart contract",
@@ -57,6 +59,8 @@ export const metadata: Metadata = {
     "React",
     "Next.js",
     "TypeScript",
+    "Node.js",
+    "Spring",
     "Inha University",
     "portfolio",
   ],
@@ -126,9 +130,13 @@ const personJsonLd = {
     "Solidity",
     "Cloud Computing",
     "Full-Stack Development",
+    "Frontend Development",
+    "Backend Development",
     "React",
     "Next.js",
     "TypeScript",
+    "Node.js",
+    "Spring",
   ],
   alumniOf: {
     "@type": "CollegeOrUniversity",

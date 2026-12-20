@@ -38,21 +38,21 @@ export const socials = [
 export type SocialId = (typeof socials)[number]["id"];
 
 /** Areas of focus, most important first. */
-export const focusAreas = ["Web3", "Blockchain", "Cloud"] as const;
+export const focusAreas = ["Full-Stack", "Web3", "Cloud"] as const;
 
 /** Hero copy. */
 export const profile = {
   headline: "Full-Stack Developer",
   focus: focusAreas.join(" · "),
   availability: "Available for new opportunities",
-  currently: "Blockchain Valley 6th Senior · Hyperbolic Ambassador",
+  currently: "Hyperbolic Ambassador",
 } as const;
 
 /** Landing-page introduction. */
 export const landing = {
-  headline: "I write smart contracts, the backends around them, and run the servers they live on.",
+  headline: "I build web products end to end — the interface, the API behind it, and the servers it runs on.",
   subhead:
-    "Solidity on-chain, Node.js and Spring off-chain, Next.js in front — deployed on AWS, Cloudflare or my own hardware.",
+    "Next.js and React in front, Node.js and Spring behind, Solidity on-chain — deployed on AWS, Cloudflare or my own hardware.",
   primaryAction: "Read the full reference",
   workTitle: "Where I work",
   calloutTitle: "The rest is in the reference.",
@@ -61,40 +61,40 @@ export const landing = {
 
 export interface WorkArea {
   id: string;
-  /** Small uppercase label, e.g. "On-chain". */
+  /** Small uppercase label, e.g. "Frontend". */
   layer: string;
   title: string;
   body: string;
   tags: readonly string[];
 }
 
-/** The three layers I build in, shown on the landing page. */
+/** The three layers I build in, shown on the landing page (front to back). */
 export const workAreas: WorkArea[] = [
+  {
+    id: "frontend",
+    layer: "Frontend",
+    title: "Web frontends",
+    body: "Next.js and React apps in TypeScript and Tailwind — the GDGoC INHA homepage, its Solution Gallery, a real-time server dashboard and this site.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind"],
+  },
+  {
+    id: "backend",
+    layer: "Backend",
+    title: "Backends & infrastructure",
+    body: "APIs in Node.js, NestJS and Spring, shipped on AWS and Cloudflare or self-hosted Ubuntu servers, containerised with Docker.",
+    tags: ["Node.js", "NestJS", "Spring", "AWS", "Docker"],
+  },
   {
     id: "on-chain",
     layer: "On-chain",
     title: "Smart contracts & dApps",
-    body: "Solidity contracts, DAO and DID work with Blockchain Valley, and the hackathon project that took first place.",
-    tags: ["Solidity", "Web3", "dApp"],
-  },
-  {
-    id: "off-chain",
-    layer: "Off-chain",
-    title: "Backends & infrastructure",
-    body: "APIs in Node.js and Spring, shipped on AWS and Cloudflare, containerised with Docker and Kubernetes.",
-    tags: ["Node.js", "Spring", "AWS", "Docker", "K8s"],
-  },
-  {
-    id: "interface",
-    layer: "Interface",
-    title: "Web frontends",
-    body: "Next.js and React apps styled with Tailwind, including this site and GDGoC Inha's tech team work.",
-    tags: ["Next.js", "React", "TypeScript", "Tailwind"],
+    body: "Solidity contracts tested and deployed with Hardhat — DAO and DID work at Blockchain Valley, GroovyBet, and a first-place hackathon entry.",
+    tags: ["Solidity", "Hardhat", "Web3", "dApp"],
   },
 ];
 
 export const bio =
-  "A full-stack developer building across Web3, blockchain and cloud — from Solidity smart contracts to production services in Next.js. Studying Computer Science and Engineering at Inha University.";
+  "A full-stack developer who ships web products end to end — Next.js interfaces, Node.js and Spring APIs, Solidity contracts and the servers underneath. Studying Computer Science and Engineering at Inha University.";
 
 export const mainSkills = [
   "JavaScript",
@@ -122,12 +122,15 @@ export const tools = [
   "Cloudflare",
   "Git",
   "Docker",
-  "K8s",
+  "Ubuntu",
+  "Nginx",
+  "PostgreSQL",
+  "Redis",
   "MySQL",
   "MongoDB",
 ] as const;
 
-export const learning = ["PHP", "FastAPI", "Figma"] as const;
+export const learning = ["Figma", "Kubernetes"] as const;
 
 export type ProjectScope = "personal" | "team";
 
@@ -150,9 +153,9 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: "ServerMonitor",
-    summary: "Web dashboard for real-time resource monitoring of self-hosted Ubuntu servers.",
+    summary: "Real-time dashboard for self-hosted Ubuntu servers — CPU, memory, disk, temperature and network, with webhook alerts.",
     role: "Developer",
-    stack: ["TypeScript", "Next.js", "Ubuntu"],
+    stack: ["TypeScript", "Next.js", "Recharts", "Ubuntu"],
     repoUrl: "https://github.com/Ruthgyeul/ServerMonitor",
     scope: "personal",
   },
@@ -233,7 +236,7 @@ export interface Award {
 
 export const awards: Award[] = [
   {
-    date: "2025.03.25",
+    date: "2025.03",
     contest: "2025 AI Hackathon",
     title: "Innovation Business Drawn by AI",
     note: "Grand Prize (1st) · Smart Contract",
@@ -329,13 +332,7 @@ export const educationEntries: EducationEntry[] = [
     org: "Inha University",
     title: "B.S. Computer Science and Engineering ('24)",
     note: "Undergraduate — Year 2",
-    tags: ["AWS", "Data Structure", "Algorithm", "Java"],
-  },
-  {
-    org: "Blockchain Valley 6th",
-    title: "Development Team",
-    note: "Since 2024 (6th cohort, Senior)",
-    tags: ["Blockchain", "Web3", "Solidity", "dApp", "DAO", "DID"],
+    tags: ["AWS", "Data Structure", "Algorithm", "Java", "Network", "Database"],
   },
 ];
 
@@ -366,7 +363,7 @@ export const errorCopy = {
 /** Short UI strings used across the site. */
 export const labels = {
   available: "Available",
-  availTip: "Average response time ~24h",
+  availTip: "Average response time ~12h",
   current: "Current",
   personalProjects: "Personal",
   teamProjects: "Team",
@@ -380,7 +377,7 @@ export const labels = {
   viewProfile: "View GitHub profile",
   githubUnavailable: "Live GitHub data is temporarily unavailable.",
   contactBody:
-    "Open to collaborations, internships and Web3 projects. The fastest way to reach me is through any of the profiles below.",
+    "Open to collaborations, internships and full-stack or Web3 projects. The fastest way to reach me is through any of the profiles below.",
   copyright: "© 2026 Jaeah Lee",
   repositories: "Public repositories",
   recentActivity: "Recent Activity",
