@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getContent, type Award, type Project } from "./content";
 import { defaultLocale } from "./i18n/config";
-import { deriveStats, ordinal } from "./stats";
+import { deriveStats, ordinal, type StatsInput } from "./stats";
 
-const { awards, learning, mainSkills, projects, tools } = getContent(defaultLocale);
+const { awards, landing, learning, locale, mainSkills, projects, tools } = getContent(defaultLocale);
+const messages = landing.stats;
 
 describe("ordinal", () => {
   it.each([
@@ -17,7 +18,7 @@ describe("ordinal", () => {
     [21, "21st"],
     [102, "102nd"],
   ])("%i → %s", (n, expected) => {
-    expect(ordinal(n)).toBe(expected);
+    expect(ordinal(n, "en", messages.ordinal)).toBe(expected);
   });
 });
 
@@ -38,9 +39,21 @@ const project = (scope: Project["scope"]): Project => ({
   scope,
 });
 
+describe("ordinal in Korean", () => {
+  it("uses a single form for every number", () => {
+    const forms = { other: "{count}위" };
+    expect(ordinal(1, "ko", forms)).toBe("1위");
+    expect(ordinal(22, "ko", forms)).toBe("22위");
+  });
+});
+
+/** English stats for a partial input; omitted lists are empty. */
+const derive = (input: Partial<StatsInput>) =>
+  deriveStats({ awards: [], projects: [], skills: [], tools: [], learning: [], ...input }, "en", messages);
+
 describe("deriveStats", () => {
   it("derives every stat from the site content", () => {
-    const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning });
+    const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning }, locale, messages);
     expect(stats.map((stat) => stat.label)).toEqual([
       "Top placement",
       "Hackathon awards",
@@ -53,27 +66,21 @@ describe("deriveStats", () => {
   });
 
   it("picks the best rank, newest first on ties", () => {
-    const [top] = deriveStats({
+    const [top] = derive({
       awards: [
         award({ title: "Old second", rank: 2, date: "2023.01" }),
         award({ title: "Older first", rank: 1, date: "2022.05" }),
         award({ title: "Newer first", rank: 1, date: "2025.03" }),
       ],
-      projects: [],
-      skills: [],
-      tools: [],
-      learning: [],
     });
     expect(top).toEqual({ value: "1st", label: "Top placement", detail: "Newer first · 2025" });
   });
 
   it("counts personal and team projects and the earliest award year", () => {
-    const stats = deriveStats({
+    const stats = derive({
       awards: [award({ date: "2025.03" }), award({ date: "2023.08" })],
       projects: [project("personal"), project("team"), project("team")],
       skills: ["TS"],
-      tools: [],
-      learning: [],
     });
     expect(stats.find((s) => s.label === "Hackathon awards")?.detail).toContain("since 2023");
     expect(stats.find((s) => s.label === "Public projects")?.detail).toBe("1 personal · 2 team");
@@ -81,6 +88,6 @@ describe("deriveStats", () => {
   });
 
   it("omits stats without data", () => {
-    expect(deriveStats({ awards: [], projects: [], skills: [], tools: [], learning: [] })).toEqual([]);
+    expect(derive({})).toEqual([]);
   });
 });

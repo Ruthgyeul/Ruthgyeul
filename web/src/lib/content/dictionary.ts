@@ -9,6 +9,7 @@
  * `src/lib/i18n/format.ts`; count-dependent strings are `PluralForms`.
  */
 
+import type { PluralForms } from "../i18n/format";
 import type {
   ActivityId,
   AwardId,
@@ -54,6 +55,21 @@ export interface UiDictionary {
   };
   /** Title and message of the 404 and 500 screens. */
   errors: Record<ErrorId, { title: string; message: string }>;
+  /** Templates for formatted values; `{when}` is a localized day, `{count}` a number. */
+  format: {
+    noContributions: string;
+    contributions: PluralForms;
+  };
+}
+
+/** Landing headline numbers; see `deriveStats` in src/lib/stats.ts. */
+export interface StatsDictionary {
+  /** Ordinal forms by `Intl.PluralRules` ordinal category, e.g. "{count}st". */
+  ordinal: PluralForms;
+  topPlacement: { label: string; detail: string };
+  awards: { label: string; detail: string };
+  projects: { label: string; detail: string };
+  stack: { label: string; learning: string; inUse: string };
 }
 
 /** Landing-page copy. */
@@ -65,6 +81,7 @@ export interface LandingDictionary {
   calloutTitle: string;
   calloutAction: string;
   workAreas: Record<WorkAreaId, { layer: string; title: string; body: string }>;
+  stats: StatsDictionary;
 }
 
 /** Who I am and what I have done. */

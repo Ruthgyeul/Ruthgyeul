@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { contributionLabel, monthName, WEEKDAY_SHORT } from "@/lib/format";
+import { getContent } from "@/lib/content";
+import { contributionLabel, monthName, weekdayNames } from "@/lib/format";
+import { defaultLocale } from "@/lib/i18n/config";
 import { COLUMNS, ROWS } from "@/lib/github";
 import type { GithubPayload } from "@/lib/github-types";
 import { contribShades } from "@/lib/theme";
@@ -10,6 +12,9 @@ import { contribShades } from "@/lib/theme";
 const LABELED_ROWS = new Set([1, 3, 5]);
 
 type GraphData = Pick<GithubPayload, "cells" | "counts" | "dates" | "monthLabels" | "totalLastYear">;
+
+const { format, locale } = getContent(defaultLocale);
+const contributionMessages = { none: format.noContributions, some: format.contributions };
 
 const shadeFor = (level: number): string => contribShades[level] ?? contribShades[0];
 
@@ -36,7 +41,7 @@ export function ContributionGraph({ data }: { data: GraphData }) {
             className="grid shrink-0 gap-[3px] pt-5 text-right font-mono text-[10px] leading-none text-fg-subtle"
             style={{ gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
           >
-            {WEEKDAY_SHORT.map((day, row) => (
+            {weekdayNames(locale).map((day, row) => (
               <span key={day} className="flex items-center">
                 {LABELED_ROWS.has(row) ? day : ""}
               </span>
@@ -50,7 +55,7 @@ export function ContributionGraph({ data }: { data: GraphData }) {
             >
               {data.monthLabels.map((label, column) => (
                 <span key={column} className="whitespace-nowrap">
-                  {monthName(label)}
+                  {monthName(label, locale)}
                 </span>
               ))}
             </div>
@@ -63,7 +68,7 @@ export function ContributionGraph({ data }: { data: GraphData }) {
               {data.cells.map((level, index) => (
                 <span
                   key={index}
-                  title={contributionLabel(data.dates[index] ?? "", data.counts[index] ?? 0)}
+                  title={contributionLabel(data.dates[index] ?? "", data.counts[index] ?? 0, locale, contributionMessages)}
                   className="aspect-square rounded-[3px]"
                   style={{ background: shadeFor(level) }}
                 />

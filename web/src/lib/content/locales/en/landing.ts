@@ -25,4 +25,11 @@ export const landing = {
       body: "Solidity contracts tested and deployed with Hardhat — DAO and DID work at Blockchain Valley, GroovyBet, and a first-place hackathon entry.",
     },
   },
+  stats: {
+    ordinal: { one: "{count}st", two: "{count}nd", few: "{count}rd", other: "{count}th" },
+    topPlacement: { label: "Top placement", detail: "{title} · {year}" },
+    awards: { label: "Hackathon awards", detail: "Smart contract, backend and frontend roles since {year}" },
+    projects: { label: "Public projects", detail: "{personal} personal · {team} team" },
+    stack: { label: "Languages & tools", learning: "Learning {items} next", inUse: "In regular use" },
+  },
 } as const satisfies LandingDictionary;

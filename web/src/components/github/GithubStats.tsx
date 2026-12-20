@@ -6,7 +6,7 @@ import { defaultLocale } from "@/lib/i18n/config";
 import { formatCount } from "@/lib/format";
 import type { GithubPayload } from "@/lib/github-types";
 
-const { labels } = getContent(defaultLocale);
+const { labels, locale } = getContent(defaultLocale);
 
 interface Stat {
   label: string;
@@ -28,7 +28,7 @@ function buildStats(data: GithubPayload): Stat[] {
 }
 
 function StatValue({ value }: { value: number }) {
-  return <>{formatCount(useCountUp(value))}</>;
+  return <>{formatCount(useCountUp(value), locale)}</>;
 }
 
 /** Headline GitHub numbers as a responsive grid of tiles. */

@@ -7,7 +7,7 @@ import { CardLink } from "../ui/Card";
 import { Chip } from "../ui/Chip";
 import { RepoIcon, StarIcon } from "../ui/icons";
 
-const { labels } = getContent(defaultLocale);
+const { labels, locale } = getContent(defaultLocale);
 
 /** Tile for one public repository from the live GitHub feed. */
 export function RepoCard({ repo }: { repo: GithubRepo }) {
@@ -34,7 +34,7 @@ export function RepoCard({ repo }: { repo: GithubRepo }) {
           <StarIcon size={13} />
           {repo.stars}
         </span>
-        <span className="ml-auto">{relativeTime(repo.pushedAt)}</span>
+        <span className="ml-auto">{relativeTime(repo.pushedAt, locale)}</span>
       </div>
     </CardLink>
   );

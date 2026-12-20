@@ -3,8 +3,8 @@ import { defaultLocale } from "@/lib/i18n/config";
 import { deriveStats } from "@/lib/stats";
 import { Container } from "../ui/Container";
 
-const { awards, learning, mainSkills, projects, tools } = getContent(defaultLocale);
-const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning });
+const { awards, landing, learning, locale, mainSkills, projects, tools } = getContent(defaultLocale);
+const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning }, locale, landing.stats);
 
 /** Headline numbers derived from content (see lib/stats.ts). */
 export function StatsRow() {

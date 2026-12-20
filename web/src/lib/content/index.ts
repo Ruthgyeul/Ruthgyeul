@@ -109,6 +109,8 @@ export interface SiteContent {
   activities: readonly Activity[];
   errorCopy: Record<ErrorId, ErrorCopy>;
   labels: Labels;
+  /** Templates for formatted values (see src/lib/format.ts). */
+  format: UiDictionary["format"];
   sitePages: readonly SitePage[];
 }
 
@@ -162,6 +164,7 @@ function buildContent(locale: Locale, dict: Dictionary): SiteContent {
       serverError: { ...shared.errorStatus.serverError, ...ui.errors.serverError },
     },
     labels,
+    format: ui.format,
     sitePages: shared.pages.map((page) => ({ ...page, label: ui.pages[page.id] })),
   };
 }

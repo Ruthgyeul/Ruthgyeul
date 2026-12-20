@@ -43,4 +43,8 @@ export const ui = {
       message: "An unexpected error occurred. Please try again in a moment.",
     },
   },
+  format: {
+    noContributions: "No contributions on {when}",
+    contributions: { one: "{count} contribution on {when}", other: "{count} contributions on {when}" },
+  },
 } as const satisfies UiDictionary;
