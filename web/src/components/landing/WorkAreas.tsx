@@ -2,7 +2,7 @@ import { landing, workAreas } from "@/lib/content";
 import { Card } from "../ui/Card";
 import { Container } from "../ui/Container";
 
-/** The three layers I build in: on-chain, off-chain and interface. */
+/** The three layers I build in: frontend, backend and on-chain. */
 export function WorkAreas() {
   return (
     <section aria-labelledby="work-heading" className="pb-14 sm:pb-20">

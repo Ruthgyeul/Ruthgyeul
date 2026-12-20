@@ -10,12 +10,26 @@ const tokenClass: Record<JsonTokenKind, string> = {
   punctuation: "text-code-fg",
 };
 
-/** Syntax-highlighted, pretty-printed JSON. */
+/** Extra indent (in `ch`) for the continuation rows of a wrapped line. */
+const WRAP_HANG_CH = 2;
+
+/**
+ * Syntax-highlighted, pretty-printed JSON. Long lines wrap instead of
+ * scrolling: a hanging indent (padding plus an equal negative text-indent)
+ * keeps continuation rows aligned under the line's content.
+ */
 export function JsonCode({ value }: { value: JsonValue }) {
   return (
     <>
       {tokenizeJson(value).map((line, index) => (
-        <span key={index} className="block">
+        <span
+          key={index}
+          className="block whitespace-pre-wrap [overflow-wrap:anywhere]"
+          style={{
+            paddingLeft: `${line.indent + WRAP_HANG_CH}ch`,
+            textIndent: `-${line.indent + WRAP_HANG_CH}ch`,
+          }}
+        >
           {/* Real spaces (not padding) so copied code keeps its indentation. */}
           {" ".repeat(line.indent)}
           {line.tokens.map((token, tokenIndex) => (
@@ -31,8 +45,8 @@ export function JsonCode({ value }: { value: JsonValue }) {
 
 /**
  * Dark code panel used for request/response examples. It stays dark in both
- * themes (code tokens in globals.css); long lines scroll horizontally inside
- * the panel instead of widening the page.
+ * themes (code tokens in globals.css); long lines wrap inside the panel, so
+ * it never scrolls sideways or widens the page.
  */
 export function CodePanel({
   label,
@@ -56,7 +70,7 @@ export function CodePanel({
         <span className="min-w-0 truncate">{label}</span>
         {meta && <span className="shrink-0">{meta}</span>}
       </figcaption>
-      <pre className="code-scroll m-0 overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-code-fg sm:text-[13px]">
+      <pre className="m-0 overflow-hidden whitespace-pre-wrap px-4 [overflow-wrap:anywhere] py-4 font-mono text-[12.5px] leading-[1.7] text-code-fg sm:text-[13px]">
         <code>{children}</code>
       </pre>
       {footer && (

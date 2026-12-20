@@ -89,7 +89,7 @@ export function ApiConsole({ host, entries }: { host: string; entries: readonly 
         <pre
           tabIndex={0}
           aria-label={`Response for ${active.path}`}
-          className="code-scroll m-0 h-[21rem] overflow-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-code-fg sm:text-[13px]"
+          className="code-scroll m-0 h-[21rem] overflow-y-auto overflow-x-hidden px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-code-fg sm:text-[13px]"
         >
           <code>
             <JsonCode value={active.value} />

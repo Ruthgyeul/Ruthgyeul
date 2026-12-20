@@ -21,20 +21,23 @@
 
 #### Backend
 
-<img src="https://skillicons.dev/icons?i=nodejs,spring,fastapi" height="40" />
+<img src="https://skillicons.dev/icons?i=nodejs,nestjs,spring" height="40" />
 
 #### Database
 
-<img src="https://skillicons.dev/icons?i=mysql,postgres,mongodb,firebase" height="40" />
+<img src="https://skillicons.dev/icons?i=postgres,redis,mysql,mongodb,firebase" height="40" />
 
 #### Infra & DevOps
 
-<img src="https://skillicons.dev/icons?i=aws,cloudflare,docker,kubernetes,ubuntu,git" height="40" />
+<img src="https://skillicons.dev/icons?i=aws,cloudflare,docker,nginx,ubuntu,git" height="40" />
+
+#### Learning
+
+<img src="https://skillicons.dev/icons?i=figma,kubernetes" height="40" />
 
 ## About
 
 - **Inha University** — B.S. Computer Science & Engineering (2024 – present)
-- **Blockchain Valley 6th** — Development Team, Senior (2024 – on hold)
 - **Research Interests** — Decentralized Systems (Web3) · Cloud Infrastructure · Distributed Systems · Self-Hosted Infrastructure
 
 ## Experience
