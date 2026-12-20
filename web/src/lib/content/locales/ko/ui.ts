@@ -1,0 +1,82 @@
+import type { UiDictionary } from "../../dictionary";
+
+export const ui = {
+  pages: {
+    home: "홈",
+    docs: "문서",
+  },
+  labels: {
+    available: "연락 가능",
+    availTip: "평균 응답 시간 약 12시간",
+    current: "진행 중",
+    present: "현재",
+    onHold: "보류",
+    personalProjects: "개인",
+    teamProjects: "팀",
+    repository: "저장소",
+    liveSite: "사이트",
+    viewEntry: "프로젝트 보기",
+    statContributions: "기여 (최근 1년)",
+    statRepos: "공개 저장소",
+    statFollowers: "팔로워",
+    statStars: "받은 스타",
+    viewProfile: "GitHub 프로필 보기",
+    githubUnavailable: "GitHub 실시간 데이터를 잠시 불러올 수 없습니다.",
+    copyright: "© 2026 {name}",
+    repositories: "공개 저장소",
+    recentActivity: "최근 활동",
+    languages: "언어",
+    currentStreak: "현재 연속 기여",
+    longestStreak: "최장 연속 기여",
+    days: "일",
+    archived: "보관됨",
+  },
+  errors: {
+    notFound: {
+      title: "페이지를 찾을 수 없습니다",
+      message: "찾으시는 페이지가 없거나 다른 주소로 옮겨졌습니다.",
+    },
+    serverError: {
+      title: "문제가 발생했습니다",
+      message: "예기치 않은 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+    },
+  },
+  nav: {
+    primary: "주 메뉴",
+    skipToContent: "본문으로 건너뛰기",
+    search: "검색",
+    openPalette: "명령 팔레트 열기",
+    toggleDarkTheme: "다크 테마",
+    highlights: "주요 지표",
+  },
+  palette: {
+    label: "명령 팔레트",
+    placeholder: "섹션과 프로필 검색…",
+    results: "검색 결과",
+    noResults: "검색 결과가 없습니다.",
+    groups: { pages: "페이지", navigate: "바로가기", profiles: "프로필" },
+  },
+  actions: {
+    backHome: "홈으로 돌아가기",
+    tryAgain: "다시 시도",
+    openDocs: "문서 열기",
+  },
+  console: {
+    tabs: "엔드포인트",
+    response: "{path} 응답",
+    fullResponse: "data · 전체 응답",
+    partialResponse: "data · 전체 {total}개 중 {shown}개",
+    readDocs: "문서 보기",
+  },
+  github: {
+    loading: "GitHub 활동을 불러오는 중",
+    graph: "GitHub 기여 그래프: 최근 1년간 기여 {count}회",
+    less: "적음",
+    more: "많음",
+    otherLanguages: "기타",
+  },
+  format: {
+    noContributions: "{when} 기여 없음",
+    contributions: { other: "{when} 기여 {count}회" },
+  },
+} as const satisfies UiDictionary;
