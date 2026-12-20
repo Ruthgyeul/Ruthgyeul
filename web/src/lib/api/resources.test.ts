@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awards, educationEntries, experience, identity, projects, socials } from "../content";
+import { activities, awards, educationEntries, experience, identity, projects, socials } from "../content";
 import { API_BASE, findStaticResource, resourcePath, resources, staticResources } from "./resources";
 
 const build = (id: string) => {
@@ -46,6 +46,7 @@ describe("payloads keep every content entry", () => {
     ["projects", projects.length],
     ["awards", awards.length],
     ["education", educationEntries.length],
+    ["activities", activities.length],
   ])("%s lists all %i entries", (id, count) => {
     expect(build(id)).toHaveLength(count);
   });

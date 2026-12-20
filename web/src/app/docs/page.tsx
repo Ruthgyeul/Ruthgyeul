@@ -13,7 +13,7 @@ const INTRO_ID = "introduction";
 
 export const metadata: Metadata = {
   title: "API reference",
-  description: `${identity.name}'s profile, experience, projects, awards and live GitHub activity, documented as a read-only JSON API.`,
+  description: `${identity.name}'s profile, experience, projects, awards, activities and live GitHub activity, documented as a read-only JSON API.`,
   alternates: { canonical: "/docs" },
 };
 

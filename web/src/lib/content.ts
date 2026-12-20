@@ -313,7 +313,7 @@ export const experience: Experience[] = [
   },
   {
     org: "IGRUS (Inha Programming Club)",
-    role: "Tech Team Member",
+    role: "Tech Team Organizer",
     duration: "2024.03–2024.08",
     current: false,
   },
@@ -333,6 +333,60 @@ export const educationEntries: EducationEntry[] = [
     title: "B.S. Computer Science and Engineering ('24)",
     note: "Undergraduate — Year 2",
     tags: ["AWS", "Data Structure", "Algorithm", "Java", "Network", "Database"],
+  },
+];
+
+export interface Activity {
+  org: string;
+  role: string;
+  duration: string;
+  /** What I did there, one short sentence per item. */
+  highlights: readonly string[];
+  tags: readonly string[];
+}
+
+/** Clubs, communities and events I've taken part in, newest first. */
+export const activities: Activity[] = [
+  {
+    org: "GDGoC at Inha",
+    role: "Core Member · Tech Team FE",
+    duration: "2025.03–2025.06",
+    highlights: [
+      "Led the restructuring of the chapter's Next.js website: reorganized the frontend file structure, modularized the code, and proposed and carried out the move from JavaScript to TypeScript.",
+      "Split the AWS development and production servers, and led Docker-based CI/CD and resource optimization.",
+      "Defined the team's Git branching and commit conventions.",
+      "Finished the first development phase of the Solution Challenge gallery, a showcase for the chapter's projects (Spring 2025).",
+      "Helped run chapter events.",
+    ],
+    tags: ["Next.js", "TypeScript", "AWS", "Docker", "CI/CD"],
+  },
+  {
+    org: "Blockchain Valley 6th",
+    role: "Dev. Team Senior",
+    duration: "2024.09–On hold",
+    highlights: [
+      "Built Solidity smart contracts and dApps for DAO and DID projects.",
+      "Presented team projects at blockchain academic conferences, including GroovyBet at KOBAC 2025 (Zetachain Award).",
+    ],
+    tags: ["Solidity", "Web3", "dApp", "DAO", "DID"],
+  },
+  {
+    org: "2024 INHA SW NET-ZERO Joint Hackathon",
+    role: "Organizer",
+    duration: "2024.07",
+    highlights: ["Planned and ran the joint hackathon as part of the organizing team."],
+    tags: ["Hackathon", "Event"],
+  },
+  {
+    org: "IGRUS (Inha Programming Club)",
+    role: "Tech Team Organizer",
+    duration: "2024.03–2024.08",
+    highlights: [
+      "Ran study groups and seminars for club members.",
+      "Helped organize club events and programming competitions.",
+      "Answered members' technical questions and mentored them.",
+    ],
+    tags: ["Study", "Mentoring", "Event"],
   },
 ];
 
