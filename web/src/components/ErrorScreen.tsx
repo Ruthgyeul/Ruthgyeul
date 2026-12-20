@@ -1,8 +1,9 @@
 "use client";
 
 import type { ErrorCopy } from "@/lib/content";
-import { localizedPath } from "@/lib/i18n/config";
+import { localizedPath, splitLocalePath } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { LocaleSwitch } from "./LocaleSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "./ui/cn";
 import { CodePanel, JsonCode } from "./ui/CodePanel";
@@ -34,7 +35,11 @@ export function ErrorScreen({
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between gap-4">
           <Wordmark />
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {/* The path is known only after hydration; until then, offer the other locale's home. */}
+            <LocaleSwitch path={path ? splitLocalePath(path).path : "/"} />
+            <ThemeToggle />
+          </div>
         </Container>
       </header>
 

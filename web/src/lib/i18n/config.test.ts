@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { defaultLocale, isLocale, localeMeta, locales, localizedPath, toLocale, withLocalePrefix } from "./config";
+import {
+  defaultLocale,
+  isLocale,
+  localeMeta,
+  locales,
+  localizedPath,
+  splitLocalePath,
+  toLocale,
+  withLocalePrefix,
+} from "./config";
 
 describe("locale list", () => {
   it("includes the default locale and has metadata for every locale", () => {
@@ -46,5 +55,29 @@ describe("localizedPath", () => {
   it("keeps the default locale unprefixed", () => {
     expect(localizedPath(defaultLocale, "/")).toBe("/");
     expect(localizedPath(defaultLocale, "/docs#profile")).toBe("/docs#profile");
+  });
+});
+
+describe("splitLocalePath", () => {
+  it("treats unprefixed paths as the default locale", () => {
+    expect(splitLocalePath("/docs")).toEqual({ locale: defaultLocale, path: "/docs" });
+    expect(splitLocalePath("/")).toEqual({ locale: defaultLocale, path: "/" });
+    expect(splitLocalePath("")).toEqual({ locale: defaultLocale, path: "/" });
+  });
+
+  it("strips a locale prefix", () => {
+    expect(splitLocalePath(`/${defaultLocale}/docs`)).toEqual({ locale: defaultLocale, path: "/docs" });
+    expect(splitLocalePath(`/${defaultLocale}`)).toEqual({ locale: defaultLocale, path: "/" });
+  });
+
+  it("leaves unknown first segments in the path", () => {
+    expect(splitLocalePath("/xx/docs")).toEqual({ locale: defaultLocale, path: "/xx/docs" });
+  });
+
+  it("round-trips with localizedPath for every locale", () => {
+    for (const locale of locales) {
+      expect(splitLocalePath(localizedPath(locale, "/docs"))).toEqual({ locale, path: "/docs" });
+      expect(splitLocalePath(localizedPath(locale, "/"))).toEqual({ locale, path: "/" });
+    }
   });
 });

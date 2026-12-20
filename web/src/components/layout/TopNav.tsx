@@ -7,6 +7,7 @@ import { localizedPath } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { buildPaletteItems, type PaletteLink } from "@/lib/palette";
 import { CommandPalette } from "../CommandPalette";
+import { LocaleSwitch } from "../LocaleSwitch";
 import { ThemeToggle } from "../ThemeToggle";
 import { Wordmark } from "../Wordmark";
 import { cn } from "../ui/cn";
@@ -94,6 +95,7 @@ export function TopNav({
                 ⌘K
               </kbd>
             </button>
+            <LocaleSwitch path={sitePages.find((page) => page.id === current)?.href ?? "/"} />
             <ThemeToggle />
           </div>
         </Container>

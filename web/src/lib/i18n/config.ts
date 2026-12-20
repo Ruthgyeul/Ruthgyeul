@@ -57,3 +57,14 @@ export function withLocalePrefix(prefix: string | undefined, href: string): stri
 /** The URL of an in-site page for a locale: the default locale stays unprefixed. */
 export const localizedPath = (locale: Locale, href: string): string =>
   withLocalePrefix(locale === defaultLocale ? undefined : locale, href);
+
+/**
+ * Split a browser pathname into its locale and the locale-free path:
+ * "/ko/docs" → { locale: "ko", path: "/docs" }, "/docs" → { locale: "en", path: "/docs" }.
+ * The inverse of `localizedPath`.
+ */
+export function splitLocalePath(pathname: string): { locale: Locale; path: string } {
+  const [, first = "", ...rest] = pathname.split("/");
+  if (!isLocale(first)) return { locale: defaultLocale, path: pathname || "/" };
+  return { locale: first, path: `/${rest.join("/")}` };
+}
