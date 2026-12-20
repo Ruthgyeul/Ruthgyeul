@@ -1,5 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LOCALE_HEADER, resolveRoute } from "@/lib/i18n/routing";
+import { LOCALE_COOKIE } from "@/lib/i18n/config";
+import { LOCALE_HEADER, resolveRoute, type RouteDecision } from "@/lib/i18n/routing";
+
+/**
+ * Add the request headers a decision depended on to the response's Vary.
+ * Applied to redirects, which the proxy answers itself; on rewritten pages
+ * Next.js writes its own Vary, so those rely on their cache headers instead.
+ */
+function withVary(response: NextResponse, decision: RouteDecision): NextResponse {
+  for (const header of decision.vary) response.headers.append("Vary", header);
+  return response;
+}
 
 /**
  * Locale routing (Next.js 16 `proxy`, formerly middleware). The decision is
@@ -8,12 +19,19 @@ import { LOCALE_HEADER, resolveRoute } from "@/lib/i18n/routing";
  * header for the global 404 page.
  */
 export function proxy(request: NextRequest) {
-  const decision = resolveRoute(request.nextUrl.pathname);
+  const decision = resolveRoute({
+    pathname: request.nextUrl.pathname,
+    acceptLanguage: request.headers.get("accept-language"),
+    cookieLocale: request.cookies.get(LOCALE_COOKIE)?.value,
+  });
   const url = request.nextUrl.clone();
 
   if (decision.type === "redirect") {
     url.pathname = decision.pathname;
-    return NextResponse.redirect(url, decision.status);
+    const response = NextResponse.redirect(url, decision.status);
+    // A preference-based redirect must not be reused for other visitors.
+    if (decision.status === 307) response.headers.set("Cache-Control", "private, no-store");
+    return withVary(response, decision);
   }
 
   const headers = new Headers(request.headers);
