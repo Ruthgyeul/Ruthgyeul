@@ -1,10 +1,13 @@
-import { labels } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { relativeTime } from "@/lib/format";
 import type { GithubRepo } from "@/lib/github-types";
 import { languageColor } from "@/lib/theme";
 import { CardLink } from "../ui/Card";
 import { Chip } from "../ui/Chip";
 import { RepoIcon, StarIcon } from "../ui/icons";
+
+const { labels } = getContent(defaultLocale);
 
 /** Tile for one public repository from the live GitHub feed. */
 export function RepoCard({ repo }: { repo: GithubRepo }) {

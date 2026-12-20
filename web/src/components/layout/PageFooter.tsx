@@ -1,6 +1,9 @@
-import { labels, socials } from "@/lib/content";
+import { getContent, socials } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { SocialIcon } from "../SocialIcon";
 import { Container, type ContainerWidth } from "../ui/Container";
+
+const { labels } = getContent(defaultLocale);
 
 /** Site footer shared by every page: copyright and profiles. */
 export function PageFooter({ width }: { width?: ContainerWidth }) {

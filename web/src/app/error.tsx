@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { ErrorScreen } from "@/components/ErrorScreen";
 import { useCurrentPath } from "@/hooks/useCurrentPath";
-import { errorCopy } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
+
+const { errorCopy } = getContent(defaultLocale);
 
 /**
  * Client error boundary: if a runtime error escapes React, show the 500 screen

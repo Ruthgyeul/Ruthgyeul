@@ -1,9 +1,12 @@
 "use client";
 
 import { useCountUp } from "@/hooks/useCountUp";
-import { labels } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { formatCount } from "@/lib/format";
 import type { GithubPayload } from "@/lib/github-types";
+
+const { labels } = getContent(defaultLocale);
 
 interface Stat {
   label: string;

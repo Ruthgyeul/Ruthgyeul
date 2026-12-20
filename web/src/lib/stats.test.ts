@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { awards, learning, mainSkills, projects, tools, type Award, type Project } from "./content";
+import { getContent, type Award, type Project } from "./content";
+import { defaultLocale } from "./i18n/config";
 import { deriveStats, ordinal } from "./stats";
+
+const { awards, learning, mainSkills, projects, tools } = getContent(defaultLocale);
 
 describe("ordinal", () => {
   it.each([

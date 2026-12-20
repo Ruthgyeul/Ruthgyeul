@@ -9,22 +9,8 @@
  * Only public information already shown on the site may appear here.
  */
 
-import {
-  activities,
-  awards,
-  bio,
-  educationEntries,
-  experience,
-  focusAreas,
-  identity,
-  labels,
-  learning,
-  mainSkills,
-  profile,
-  projects,
-  socials,
-  tools,
-} from "../content";
+import { getContent, socials } from "../content";
+import { defaultLocale } from "../i18n/config";
 import type { JsonValue } from "../json";
 
 /** Path prefix of the static JSON endpoints. */
@@ -52,6 +38,22 @@ export interface LiveResource extends ResourceBase {
 }
 
 export type Resource = StaticResource | LiveResource;
+
+const {
+  activities,
+  awards,
+  bio,
+  educationEntries,
+  experience,
+  focusAreas,
+  identity,
+  labels,
+  learning,
+  mainSkills,
+  profile,
+  projects,
+  tools,
+} = getContent(defaultLocale);
 
 const primaryEducation = educationEntries[0];
 

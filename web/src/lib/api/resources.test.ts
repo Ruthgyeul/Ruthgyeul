@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { activities, awards, educationEntries, experience, identity, projects, socials } from "../content";
+import { getContent, socials } from "../content";
+import { defaultLocale } from "../i18n/config";
 import { API_BASE, findStaticResource, resourcePath, resources, staticResources } from "./resources";
+
+const { activities, awards, educationEntries, experience, identity, projects } = getContent(defaultLocale);
 
 const build = (id: string) => {
   const resource = findStaticResource(id);

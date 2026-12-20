@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useCommandPalette } from "@/hooks/useCommandPalette";
-import { links, sitePages, socials, type SitePageId } from "@/lib/content";
+import { getContent, links, socials, type SitePageId } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { buildPaletteItems, type PaletteLink } from "@/lib/palette";
 import { CommandPalette } from "../CommandPalette";
 import { ThemeToggle } from "../ThemeToggle";
@@ -11,6 +12,7 @@ import { cn } from "../ui/cn";
 import { Container, type ContainerWidth } from "../ui/Container";
 import { ArrowUpRightIcon, SearchIcon } from "../ui/icons";
 
+const { sitePages } = getContent(defaultLocale);
 const NAV_PAGES = sitePages.filter((page) => page.id !== "home");
 
 /**

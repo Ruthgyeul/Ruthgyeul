@@ -1,7 +1,10 @@
 import { resources } from "@/lib/api/resources";
-import { landing } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { Container } from "../ui/Container";
 import { ArrowRightIcon } from "../ui/icons";
+
+const { landing } = getContent(defaultLocale);
 
 /** Quiet hand-off to the reference: what it covers and a link to open it. */
 export function DocsCallout() {

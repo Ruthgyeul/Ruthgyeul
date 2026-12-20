@@ -6,9 +6,11 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { TopNav } from "@/components/layout/TopNav";
 import { Container } from "@/components/ui/Container";
 import { API_BASE, resources } from "@/lib/api/resources";
-import { bio, identity } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
+const { bio, identity } = getContent(defaultLocale);
 const INTRO_ID = "introduction";
 
 export const metadata: Metadata = {

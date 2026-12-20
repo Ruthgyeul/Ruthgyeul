@@ -1,7 +1,9 @@
-import { awards, learning, mainSkills, projects, tools } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { deriveStats } from "@/lib/stats";
 import { Container } from "../ui/Container";
 
+const { awards, learning, mainSkills, projects, tools } = getContent(defaultLocale);
 const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning });
 
 /** Headline numbers derived from content (see lib/stats.ts). */

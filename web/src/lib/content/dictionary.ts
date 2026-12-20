@@ -1,0 +1,100 @@
+/**
+ * Shape of a locale's dictionary — every word of copy the site shows.
+ *
+ * Each locale provides one object per section (see `./locales/<locale>/`).
+ * Per-entry copy is a `Record` keyed by the ids in `shared.ts`, so adding a
+ * project, award or role fails to compile until every locale describes it.
+ *
+ * Strings may contain `{placeholders}`, filled by `interpolate` in
+ * `src/lib/i18n/format.ts`; count-dependent strings are `PluralForms`.
+ */
+
+import type {
+  ActivityId,
+  AwardId,
+  EducationId,
+  ErrorId,
+  ExperienceId,
+  FocusAreaId,
+  ProjectId,
+  SitePageId,
+  WorkAreaId,
+} from "./shared";
+
+/** Short UI strings used across the site. */
+export interface UiDictionary {
+  pages: Record<SitePageId, string>;
+  labels: {
+    available: string;
+    availTip: string;
+    current: string;
+    present: string;
+    onHold: string;
+    personalProjects: string;
+    teamProjects: string;
+    repository: string;
+    liveSite: string;
+    viewEntry: string;
+    statContributions: string;
+    statRepos: string;
+    statFollowers: string;
+    statStars: string;
+    viewProfile: string;
+    githubUnavailable: string;
+    contactBody: string;
+    /** Copyright line; `{name}` is the profile name. */
+    copyright: string;
+    repositories: string;
+    recentActivity: string;
+    languages: string;
+    currentStreak: string;
+    longestStreak: string;
+    days: string;
+    archived: string;
+  };
+  /** Title and message of the 404 and 500 screens. */
+  errors: Record<ErrorId, { title: string; message: string }>;
+}
+
+/** Landing-page copy. */
+export interface LandingDictionary {
+  headline: string;
+  subhead: string;
+  primaryAction: string;
+  workTitle: string;
+  calloutTitle: string;
+  calloutAction: string;
+  workAreas: Record<WorkAreaId, { layer: string; title: string; body: string }>;
+}
+
+/** Who I am and what I have done. */
+export interface ProfileDictionary {
+  name: string;
+  headline: string;
+  availability: string;
+  currently: string;
+  bio: string;
+  focusAreas: Record<FocusAreaId, string>;
+  projects: Record<ProjectId, { summary: string; role: string }>;
+  awards: Record<AwardId, { contest: string; title: string; note: string }>;
+  experience: Record<ExperienceId, { org: string; role: string }>;
+  education: Record<EducationId, { org: string; title: string; note: string }>;
+}
+
+/** Clubs, communities and events. */
+export type ActivitiesDictionary = Record<
+  ActivityId,
+  {
+    org: string;
+    role: string;
+    /** What I did there, one short sentence per item. */
+    highlights: readonly string[];
+  }
+>;
+
+export interface Dictionary {
+  ui: UiDictionary;
+  landing: LandingDictionary;
+  profile: ProfileDictionary;
+  activities: ActivitiesDictionary;
+}

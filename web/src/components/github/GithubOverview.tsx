@@ -1,6 +1,7 @@
 "use client";
 
-import { labels, links } from "@/lib/content";
+import { getContent, links } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import type { GithubPayload } from "@/lib/github-types";
 import type { GithubStatus } from "@/hooks/useGithubData";
 import { Card } from "../ui/Card";
@@ -10,6 +11,8 @@ import { GithubStats } from "./GithubStats";
 import { LanguageBar } from "./LanguageBar";
 import { RecentActivity } from "./RecentActivity";
 import { RepoCard } from "./RepoCard";
+
+const { labels } = getContent(defaultLocale);
 
 function LoadingState() {
   return (

@@ -1,6 +1,7 @@
 import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
-import { educationEntries, identity, labels, landing, links, profile } from "@/lib/content";
+import { getContent, links } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
 import { SITE_HOST } from "@/lib/site";
 import { SocialIcon } from "../SocialIcon";
 import { Avatar } from "../ui/Avatar";
@@ -20,6 +21,7 @@ const consoleEntries: ConsoleEntry[] = CONSOLE_RESOURCES.flatMap((id) => {
   return [{ id, path: resourcePath(resource), ...previewPayload(resource.build()) }];
 });
 
+const { educationEntries, identity, labels, landing, profile } = getContent(defaultLocale);
 const school = educationEntries[0]?.org;
 
 /** Introduction: name, what I do, the main call to action and a live API preview. */

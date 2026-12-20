@@ -1,6 +1,14 @@
 import { Fragment, type ReactNode } from "react";
 import { resources, type ResourceId } from "@/lib/api/resources";
-import {
+import { getContent, socials } from "@/lib/content";
+import { defaultLocale } from "@/lib/i18n/config";
+import { Chip, ChipList } from "../ui/Chip";
+import { ExternalLink } from "../ui/ExternalLink";
+import { AttrList, AttrRow } from "./AttrList";
+import { GithubSection } from "./GithubSection";
+import { StaticSection } from "./StaticSection";
+
+const {
   activities,
   awards,
   educationEntries,
@@ -12,14 +20,8 @@ import {
   mainSkills,
   profile,
   projects,
-  socials,
   tools,
-} from "@/lib/content";
-import { Chip, ChipList } from "../ui/Chip";
-import { ExternalLink } from "../ui/ExternalLink";
-import { AttrList, AttrRow } from "./AttrList";
-import { GithubSection } from "./GithubSection";
-import { StaticSection } from "./StaticSection";
+} = getContent(defaultLocale);
 
 const primaryEducation = educationEntries[0];
 

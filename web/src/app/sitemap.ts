@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { sitePages, type SitePageId } from "@/lib/content";
+import { pages as sitePages, type SitePageId } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { API_BASE } from "./api/resources";
-import { identity, landing, profile } from "./content";
+import { getContent } from "./content";
+import { defaultLocale } from "./i18n/config";
 import { SITE_HOST } from "./site";
 
 /**
@@ -14,6 +15,8 @@ import { SITE_HOST } from "./site";
  * src/app/globals.css (inline values are required here: ImageResponse cannot
  * read CSS variables).
  */
+
+const { identity, landing, profile } = getContent(defaultLocale);
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
