@@ -6,8 +6,10 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { TopNav } from "@/components/layout/TopNav";
 import { Container } from "@/components/ui/Container";
 import { RichText } from "@/components/ui/RichText";
+import { LANG_PARAM } from "@/lib/api/locale";
 import { API_BASE, resourcePaletteLinks, resources } from "@/lib/api/resources";
 import { getContent } from "@/lib/content";
+import { locales } from "@/lib/i18n/config";
 import { interpolate } from "@/lib/i18n/format";
 import { pageAlternates } from "@/lib/i18n/metadata";
 import { localeFromParams, type LocaleRouteProps } from "@/lib/i18n/server";
@@ -28,6 +30,14 @@ export async function generateMetadata({ params }: LocaleRouteProps): Promise<Me
 const navItems = resources.map((resource) => ({ id: resource.id, label: `/${resource.id}` }));
 
 const inlineCode = "font-mono text-[13px] text-fg";
+
+/** The accepted `lang` values as inline code: `en`, `ko`. */
+const localeList = locales.map((locale, index) => (
+  <span key={locale}>
+    {index > 0 && ", "}
+    <code className={inlineCode}>{locale}</code>
+  </span>
+));
 
 /** C2 — the whole portfolio documented as an API reference. */
 export default async function DocsPage({ params }: LocaleRouteProps) {
@@ -59,6 +69,10 @@ export default async function DocsPage({ params }: LocaleRouteProps) {
                   method: <code className={inlineCode}>GET</code>,
                   shape: <code className={inlineCode}>{"{ success, data }"}</code>,
                 }}
+              />{" "}
+              <RichText
+                template={docs.intro.language}
+                values={{ param: <code className={inlineCode}>{`?${LANG_PARAM}=`}</code>, values: localeList }}
               />
             </p>
             <p className="mt-6 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface px-3 py-2 font-mono text-[13px]">

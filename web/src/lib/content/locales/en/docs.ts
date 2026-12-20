@@ -4,6 +4,7 @@ export const docs = {
   intro: {
     eyebrow: "API reference",
     body: "Each section is a read-only {method} endpoint that returns {shape}. The examples beside them are generated from the same data the endpoints serve.",
+    language: "Add {param} to choose the language of the values ({values}). Keys are the same in every language.",
     baseUrl: "Base URL",
   },
   nav: {

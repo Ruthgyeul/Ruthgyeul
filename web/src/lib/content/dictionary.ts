@@ -148,6 +148,8 @@ export interface DocsDictionary {
     eyebrow: string;
     /** Rendered with `{method}` and `{shape}` replaced by inline code. */
     body: string;
+    /** How to pick the payload language; `{param}` and `{values}` are rendered as inline code. */
+    language: string;
     baseUrl: string;
   };
   nav: {
