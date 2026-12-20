@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { getContent } from "@/lib/content";
+import { getClientContent, getContent } from "@/lib/content";
 import { localeMeta, localizedPath, type Locale } from "@/lib/i18n/config";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { pageAlternates } from "@/lib/i18n/metadata";
 import { localeFromParams, localeStaticParams, type LocaleRouteProps } from "@/lib/i18n/server";
 import { toInlineScriptJson } from "@/lib/json";
@@ -133,7 +134,7 @@ export default async function RootLayout({ children, params }: LocaleRouteProps 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toInlineScriptJson(personJsonLd(locale)) }}
         />
-        {children}
+        <I18nProvider value={getClientContent(locale)}>{children}</I18nProvider>
       </body>
     </html>
   );

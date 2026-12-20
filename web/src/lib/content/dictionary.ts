@@ -55,6 +55,49 @@ export interface UiDictionary {
   };
   /** Title and message of the 404 and 500 screens. */
   errors: Record<ErrorId, { title: string; message: string }>;
+  /** Header, skip link and other navigation chrome (mostly accessible names). */
+  nav: {
+    primary: string;
+    skipToContent: string;
+    search: string;
+    openPalette: string;
+    toggleDarkTheme: string;
+    /** Accessible name of the landing stats row. */
+    highlights: string;
+  };
+  /** ⌘K command palette. */
+  palette: {
+    label: string;
+    placeholder: string;
+    results: string;
+    noResults: string;
+    groups: { pages: string; navigate: string; profiles: string };
+  };
+  /** Buttons and links on the error screens. */
+  actions: {
+    backHome: string;
+    tryAgain: string;
+    openDocs: string;
+  };
+  /** Landing-page API console. */
+  console: {
+    tabs: string;
+    /** `{path}` is the endpoint path. */
+    response: string;
+    fullResponse: string;
+    /** `{shown}` and `{total}` are item counts. */
+    partialResponse: string;
+    readDocs: string;
+  };
+  /** Live GitHub overview. */
+  github: {
+    loading: string;
+    /** `{count}` is the number of contributions. */
+    graph: string;
+    less: string;
+    more: string;
+    otherLanguages: string;
+  };
   /** Templates for formatted values; `{when}` is a localized day, `{count}` a number. */
   format: {
     noContributions: string;
@@ -100,6 +143,32 @@ export interface ProfileDictionary {
 
 /** API reference copy. */
 export interface DocsDictionary {
+  intro: {
+    eyebrow: string;
+    /** Rendered with `{method}` and `{shape}` replaced by inline code. */
+    body: string;
+    baseUrl: string;
+  };
+  nav: {
+    label: string;
+    introduction: string;
+    about: string;
+    endpoints: string;
+  };
+  /** Footer of each example response. */
+  example: {
+    fullResponse: string;
+    /** `{shown}` and `{total}` are item counts. */
+    partialResponse: string;
+    openJson: string;
+  };
+  github: {
+    excerpt: string;
+    fetching: string;
+    unavailable: string;
+    source: string;
+    scope: string;
+  };
   /** Heading and summary of every resource in the registry (src/lib/api/resources.ts). */
   resources: Record<ResourceId, ResourceCopy>;
 }

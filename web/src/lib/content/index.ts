@@ -91,6 +91,9 @@ export interface SitePage {
 
 export type Labels = UiDictionary["labels"];
 
+/** Interface strings grouped by where they appear (navigation, palette, …). */
+export type UiStrings = Pick<UiDictionary, "nav" | "palette" | "actions" | "console" | "github">;
+
 export interface SiteContent {
   locale: Locale;
   meta: Dictionary["meta"];
@@ -114,6 +117,7 @@ export interface SiteContent {
   labels: Labels;
   /** Templates for formatted values (see src/lib/format.ts). */
   format: UiDictionary["format"];
+  ui: UiStrings;
   sitePages: readonly SitePage[];
 }
 
@@ -170,6 +174,7 @@ function buildContent(locale: Locale, dict: Dictionary): SiteContent {
     },
     labels,
     format: ui.format,
+    ui: { nav: ui.nav, palette: ui.palette, actions: ui.actions, console: ui.console, github: ui.github },
     sitePages: shared.pages.map((page) => ({ ...page, label: ui.pages[page.id] })),
   };
 }
@@ -181,3 +186,18 @@ const contentByLocale = Object.fromEntries(
 
 /** Everything the site shows, in one locale. */
 export const getContent = (locale: Locale): SiteContent => contentByLocale[locale];
+
+/**
+ * The part of the content that client components need, handed to them once
+ * per page through `I18nProvider` (it must stay serializable). Keeping it
+ * small keeps other locales' dictionaries out of the browser bundle.
+ */
+export type ClientContent = Pick<
+  SiteContent,
+  "locale" | "identity" | "labels" | "format" | "ui" | "docs" | "errorCopy" | "sitePages"
+>;
+
+export function getClientContent(locale: Locale): ClientContent {
+  const { identity, labels, format, ui, docs, errorCopy, sitePages } = getContent(locale);
+  return { locale, identity, labels, format, ui, docs, errorCopy, sitePages };
+}

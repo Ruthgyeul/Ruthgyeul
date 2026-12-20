@@ -1,6 +1,29 @@
 import type { DocsDictionary } from "../../dictionary";
 
 export const docs = {
+  intro: {
+    eyebrow: "API reference",
+    body: "Each section is a read-only {method} endpoint that returns {shape}. The examples beside them are generated from the same data the endpoints serve.",
+    baseUrl: "Base URL",
+  },
+  nav: {
+    label: "Endpoints",
+    introduction: "Introduction",
+    about: "About this API",
+    endpoints: "Endpoints",
+  },
+  example: {
+    fullResponse: "Full response",
+    partialResponse: "Showing {shown} of {total} items",
+    openJson: "Open JSON",
+  },
+  github: {
+    excerpt: "Excerpt · public repositories only · cached 1h",
+    fetching: "Fetching live data…",
+    unavailable: "unavailable",
+    source: "GitHub contribution calendar and REST API, proxied by this site",
+    scope: "Public, non-fork repositories only — private work is never listed",
+  },
   resources: {
     profile: {
       title: "Retrieve the profile",

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { NotFoundScreen } from "@/components/NotFoundScreen";
-import { getContent } from "@/lib/content";
+import { getClientContent, getContent } from "@/lib/content";
 import { localeMeta, toLocale, type Locale } from "@/lib/i18n/config";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { LOCALE_HEADER } from "@/lib/i18n/routing";
 import { themeInitScript } from "@/lib/theme-mode";
 import { fontVariables } from "./fonts";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GlobalNotFound() {
   const locale = await requestLocale();
-  const { errorCopy } = getContent(locale);
+  const content = getClientContent(locale);
 
   return (
     // suppressHydrationWarning: the pre-paint script sets data-theme on <html>.
@@ -35,7 +36,9 @@ export default async function GlobalNotFound() {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <NotFoundScreen copy={errorCopy.notFound} />
+        <I18nProvider value={content}>
+          <NotFoundScreen copy={content.errorCopy.notFound} />
+        </I18nProvider>
       </body>
     </html>
   );

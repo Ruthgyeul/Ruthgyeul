@@ -21,6 +21,26 @@ export const interpolate = (template: string, vars: MessageVars): string =>
     return value === undefined ? match : String(value);
   });
 
+export type TemplatePart = { text: string } | { name: string };
+
+/**
+ * Split a template into literal text and placeholder names, so a renderer can
+ * put elements (e.g. inline code) where the placeholders are:
+ * "Use {x} now" → [{ text: "Use " }, { name: "x" }, { text: " now" }].
+ */
+export function splitTemplate(template: string): TemplatePart[] {
+  const parts: TemplatePart[] = [];
+  let last = 0;
+  for (const match of template.matchAll(PLACEHOLDER)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push({ text: template.slice(last, index) });
+    parts.push({ name: match[1] ?? "" });
+    last = index + match[0].length;
+  }
+  if (last < template.length) parts.push({ text: template.slice(last) });
+  return parts;
+}
+
 /** Names of the placeholders a template uses, sorted and de-duplicated. */
 export const placeholdersOf = (template: string): string[] =>
   [...new Set([...template.matchAll(PLACEHOLDER)].map((match) => match[1] ?? ""))].sort();

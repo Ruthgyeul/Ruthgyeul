@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPlural, interpolate, placeholdersOf, selectPlural } from "./format";
+import { formatPlural, interpolate, placeholdersOf, selectPlural, splitTemplate } from "./format";
 
 describe("interpolate", () => {
   it("fills named placeholders", () => {
@@ -12,6 +12,23 @@ describe("interpolate", () => {
 
   it("leaves unknown placeholders as written", () => {
     expect(interpolate("Hello {name}", {})).toBe("Hello {name}");
+  });
+});
+
+describe("splitTemplate", () => {
+  it("separates literal text from placeholders", () => {
+    expect(splitTemplate("Use {x} and {y}.")).toEqual([
+      { text: "Use " },
+      { name: "x" },
+      { text: " and " },
+      { name: "y" },
+      { text: "." },
+    ]);
+  });
+
+  it("handles templates that start or end with a placeholder or have none", () => {
+    expect(splitTemplate("{a}b{c}")).toEqual([{ name: "a" }, { text: "b" }, { name: "c" }]);
+    expect(splitTemplate("plain")).toEqual([{ text: "plain" }]);
   });
 });
 
