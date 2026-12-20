@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { pages as sitePages, type SitePageId } from "@/lib/content";
+import { locales, localizedPath } from "@/lib/i18n/config";
+import { hreflangAlternates } from "@/lib/i18n/metadata";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -18,11 +20,20 @@ const PRIORITY: Record<SitePageId, number> = {
   docs: 0.8,
 };
 
+const toUrl = (path: string): string => new URL(path, SITE_URL).toString();
+
+/** Every page in every locale, each listing all of its language versions. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return sitePages.map((page) => ({
-    url: new URL(page.href, SITE_URL).toString(),
-    lastModified: LAST_MODIFIED,
-    changeFrequency: "monthly",
-    priority: PRIORITY[page.id],
-  }));
+  return sitePages.flatMap((page) => {
+    const languages = Object.fromEntries(
+      Object.entries(hreflangAlternates(page.href)).map(([hreflang, path]) => [hreflang, toUrl(path)]),
+    );
+    return locales.map((locale) => ({
+      url: toUrl(localizedPath(locale, page.href)),
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: PRIORITY[page.id],
+      alternates: { languages },
+    }));
+  });
 }

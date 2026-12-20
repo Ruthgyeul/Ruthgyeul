@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getClientContent, getContent } from "@/lib/content";
 import { localeMeta, localizedPath, type Locale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
-import { pageAlternates } from "@/lib/i18n/metadata";
+import { alternateOgLocales, pageAlternates } from "@/lib/i18n/metadata";
 import { localeFromParams, localeStaticParams, type LocaleRouteProps } from "@/lib/i18n/server";
 import { toInlineScriptJson } from "@/lib/json";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
@@ -67,6 +67,7 @@ export async function generateMetadata({ params }: LocaleRouteProps): Promise<Me
       url: absoluteUrl(localizedPath(locale, "/")),
       siteName: identity.name,
       locale: localeMeta[locale].ogLocale,
+      alternateLocale: alternateOgLocales(locale),
     },
     twitter: {
       card: "summary_large_image",

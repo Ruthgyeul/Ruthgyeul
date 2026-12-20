@@ -16,7 +16,7 @@ import { GlobeIcon } from "./ui/icons";
  */
 export function LocaleSwitch({ path, className }: { path: string; className?: string }) {
   const { locale } = useI18n();
-  const targets: Locale[] = locales.filter((candidate) => candidate !== locale);
+  const targets = locales.filter((candidate): boolean => candidate !== locale);
   if (targets.length === 0) return null;
 
   const onSelect = (event: MouseEvent<HTMLAnchorElement>, target: Locale) => {
