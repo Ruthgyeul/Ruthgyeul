@@ -9,7 +9,7 @@ import { cn } from "../ui/cn";
 
 export interface ConsoleEntry {
   id: string;
-  /** Endpoint path, e.g. "/api/v1/profile". */
+  /** Endpoint URL, e.g. "/api/v1/profile" or "/api/v1/profile?lang=ko". */
   path: string;
   /** Docs section for this endpoint, already localized. */
   docsHref: string;

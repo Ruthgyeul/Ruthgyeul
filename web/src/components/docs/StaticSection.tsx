@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
+import { findStaticResource, resourceUrl, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
 import { getContent } from "@/lib/content";
 import { interpolate } from "@/lib/i18n/format";
@@ -21,7 +21,7 @@ export function StaticSection({
   const resource = findStaticResource(id);
   if (!resource) return null;
 
-  const path = resourcePath(resource);
+  const url = resourceUrl(resource, locale);
   const content = getContent(locale);
   const { example } = content.docs;
   const preview = previewPayload(resource.build(content));
@@ -35,12 +35,12 @@ export function StaticSection({
       copy={content.docs.resources[id]}
       example={
         <CodePanel
-          label={`GET ${SITE_HOST}${path}`}
+          label={`GET ${SITE_HOST}${url}`}
           meta="200 OK"
           footer={
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span>data · {note}</span>
-              <a href={path} target="_blank" rel="noopener noreferrer" className="text-code-key no-underline hover:underline">
+              <a href={url} target="_blank" rel="noopener noreferrer" className="text-code-key no-underline hover:underline">
                 {`${example.openJson} ↗`}
               </a>
             </span>

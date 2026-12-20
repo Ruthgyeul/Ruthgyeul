@@ -1,4 +1,4 @@
-import { findStaticResource, resourcePath, type StaticResourceId } from "@/lib/api/resources";
+import { findStaticResource, resourceUrl, type StaticResourceId } from "@/lib/api/resources";
 import { previewPayload } from "@/lib/api/preview";
 import { getContent, links } from "@/lib/content";
 import { localizedPath, type Locale } from "@/lib/i18n/config";
@@ -23,7 +23,7 @@ function consoleEntries(locale: Locale): ConsoleEntry[] {
     return [
       {
         id,
-        path: resourcePath(resource),
+        path: resourceUrl(resource, locale),
         docsHref: localizedPath(locale, `/docs#${id}`),
         ...previewPayload(resource.build(content)),
       },

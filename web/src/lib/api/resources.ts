@@ -13,6 +13,7 @@
 
 import { getContent, socials, type SiteContent } from "../content";
 import type { Locale } from "../i18n/config";
+import { langQuery } from "./locale";
 import type { PaletteLink } from "../palette";
 import type { JsonValue } from "../json";
 
@@ -166,6 +167,13 @@ export const staticResources: readonly StaticResource[] = resources.filter(
 /** Public URL path of a resource. */
 export const resourcePath = (resource: Resource): string =>
   resource.kind === "static" ? `${API_BASE}/${resource.id}` : resource.path;
+
+/**
+ * URL that returns a resource in `locale`: the path plus `?lang=` for static
+ * resources outside the default locale. Live resources are not localized.
+ */
+export const resourceUrl = (resource: Resource, locale: Locale): string =>
+  resource.kind === "static" ? `${resourcePath(resource)}${langQuery(locale)}` : resource.path;
 
 /** Look up a static resource by its URL segment. */
 export const findStaticResource = (id: string): StaticResource | undefined =>
