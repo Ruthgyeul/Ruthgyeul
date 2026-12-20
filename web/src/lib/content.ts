@@ -336,6 +336,48 @@ export const educationEntries: EducationEntry[] = [
   },
 ];
 
+export interface Activity {
+  org: string;
+  role: string;
+  duration: string;
+  /** One or two sentences on what I did there. */
+  description: string;
+  tags: readonly string[];
+}
+
+/** Clubs, communities and events I've taken part in, newest first. */
+export const activities: Activity[] = [
+  {
+    org: "GDGoC at Inha",
+    role: "Core Member · Tech Team FE",
+    duration: "2025.03–2025.06",
+    description:
+      "Built and maintained the chapter's web services on the tech team, including the GDGoC INHA homepage and the Solution Challenge gallery.",
+    tags: ["Next.js", "TypeScript", "Frontend"],
+  },
+  {
+    org: "Blockchain Valley 6th",
+    role: "Dev. Team Senior",
+    duration: "2024.09–On hold",
+    description: "Development team work on Solidity smart contracts and dApps, covering DAO and DID projects.",
+    tags: ["Solidity", "Web3", "dApp", "DAO", "DID"],
+  },
+  {
+    org: "2024 INHA SW NET-ZERO Joint Hackathon",
+    role: "Organizer",
+    duration: "2024.07",
+    description: "Part of the organizing team that ran the joint hackathon.",
+    tags: ["Hackathon", "Event"],
+  },
+  {
+    org: "IGRUS (Inha Programming Club)",
+    role: "Tech Team Member",
+    duration: "2024.03–2024.08",
+    description: "Member of the tech team at Inha University's programming club.",
+    tags: ["Club", "Programming"],
+  },
+];
+
 export interface ErrorCopy {
   code: string;
   /** HTTP reason phrase shown next to the code, e.g. "Not Found". */

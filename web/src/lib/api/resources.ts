@@ -10,6 +10,7 @@
  */
 
 import {
+  activities,
   awards,
   bio,
   educationEntries,
@@ -147,6 +148,20 @@ export const resources = [
         program: entry.title,
         status: entry.note,
         topics: [...entry.tags],
+      })),
+  },
+  {
+    kind: "static",
+    id: "activities",
+    title: "List activities",
+    summary: "Clubs, communities and events I've taken part in, newest first.",
+    build: () =>
+      activities.map((item) => ({
+        organization: item.org,
+        role: item.role,
+        period: item.duration,
+        description: item.description,
+        tags: [...item.tags],
       })),
   },
   {

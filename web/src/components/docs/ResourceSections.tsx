@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { resources, type ResourceId } from "@/lib/api/resources";
 import {
+  activities,
   awards,
   educationEntries,
   experience,
@@ -124,6 +125,20 @@ const sections: Record<ResourceId, () => ReactNode> = {
             <span className="font-medium text-fg">{entry.title}</span>
             <span className="mt-0.5 block text-fg-muted">{entry.note}</span>
             <ChipList items={entry.tags} size="sm" className="mt-2" />
+          </AttrRow>
+        ))}
+      </AttrList>
+    </StaticSection>
+  ),
+
+  activities: () => (
+    <StaticSection id="activities">
+      <AttrList>
+        {activities.map((item) => (
+          <AttrRow key={`${item.org}-${item.role}`} term={item.duration}>
+            <span className="font-medium text-fg">{item.org}</span> · {item.role}
+            <span className="mt-1 block text-fg-muted">{item.description}</span>
+            <ChipList items={item.tags} size="sm" className="mt-2" />
           </AttrRow>
         ))}
       </AttrList>
