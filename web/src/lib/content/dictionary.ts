@@ -115,7 +115,24 @@ export type ActivitiesDictionary = Record<
   }
 >;
 
+/**
+ * Search and social metadata. The page title is built from the profile name
+ * and headline, so it needs no entry here.
+ */
+export interface MetaDictionary {
+  description: string;
+  keywords: readonly string[];
+  /** Topics for the schema.org Person markup. */
+  knowsAbout: readonly string[];
+  docs: {
+    title: string;
+    /** `{name}` is the profile name. */
+    description: string;
+  };
+}
+
 export interface Dictionary {
+  meta: MetaDictionary;
   ui: UiDictionary;
   landing: LandingDictionary;
   docs: DocsDictionary;

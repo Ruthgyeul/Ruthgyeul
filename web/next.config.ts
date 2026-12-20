@@ -60,6 +60,11 @@ const nextConfig: NextConfig = {
   // `lint` script in CI — see .github/workflows/ci.yml.)
   typescript: { ignoreBuildErrors: false },
 
+  // The root layout lives under the dynamic `[lang]` segment, so unmatched
+  // URLs are answered by app/global-not-found.tsx, which renders its own
+  // document (see that file).
+  experimental: { globalNotFound: true },
+
   // Security headers, applied by the Node server to every response.
   async headers() {
     return [

@@ -93,6 +93,7 @@ export type Labels = UiDictionary["labels"];
 
 export interface SiteContent {
   locale: Locale;
+  meta: Dictionary["meta"];
   identity: { name: string; initials: string; githubHandle: string; avatar: string };
   profile: { headline: string; focus: string; availability: string; currently: string };
   focusAreas: readonly string[];
@@ -127,13 +128,14 @@ export function formatPeriod(period: Period, labels: Pick<Labels, "present" | "o
 const isOngoing = (period: Period): boolean => period.to === PERIOD_STATUS.present;
 
 function buildContent(locale: Locale, dict: Dictionary): SiteContent {
-  const { ui, landing, docs, profile, activities } = dict;
+  const { meta, ui, landing, docs, profile, activities } = dict;
   const { workAreas, ...landingCopy } = landing;
   const focusAreas = shared.focusAreaIds.map((id) => profile.focusAreas[id]);
   const labels: Labels = { ...ui.labels, copyright: interpolate(ui.labels.copyright, { name: profile.name }) };
 
   return {
     locale,
+    meta,
     identity: { ...shared.identity, name: profile.name },
     profile: {
       headline: profile.headline,

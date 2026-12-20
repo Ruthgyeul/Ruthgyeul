@@ -1,4 +1,5 @@
 import type { ErrorCopy } from "@/lib/content";
+import { defaultLocale, localizedPath } from "@/lib/i18n/config";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "./ui/cn";
 import { CodePanel, JsonCode } from "./ui/CodePanel";
@@ -55,7 +56,7 @@ export function ErrorScreen({
                   Try again
                 </button>
               ) : (
-                <a href="/docs" className={cn(buttonBase, "border border-line-strong bg-bg text-fg hover:bg-surface")}>
+                <a href={localizedPath(defaultLocale, "/docs")} className={cn(buttonBase, "border border-line-strong bg-bg text-fg hover:bg-surface")}>
                   Open the docs
                 </a>
               )}

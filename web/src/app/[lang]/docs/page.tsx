@@ -8,16 +8,23 @@ import { Container } from "@/components/ui/Container";
 import { API_BASE, resources } from "@/lib/api/resources";
 import { getContent } from "@/lib/content";
 import { defaultLocale } from "@/lib/i18n/config";
+import { interpolate } from "@/lib/i18n/format";
+import { pageAlternates } from "@/lib/i18n/metadata";
+import { localeFromParams, type LocaleRouteProps } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/site";
 
 const { bio, docs, identity } = getContent(defaultLocale);
 const INTRO_ID = "introduction";
 
-export const metadata: Metadata = {
-  title: "API reference",
-  description: `${identity.name}'s profile, experience, projects, awards, activities and live GitHub activity, documented as a read-only JSON API.`,
-  alternates: { canonical: "/docs" },
-};
+export async function generateMetadata({ params }: LocaleRouteProps): Promise<Metadata> {
+  const locale = await localeFromParams(params);
+  const { identity, meta } = getContent(locale);
+  return {
+    title: meta.docs.title,
+    description: interpolate(meta.docs.description, { name: identity.name }),
+    alternates: pageAlternates(locale, "/docs"),
+  };
+}
 
 const navItems = resources.map((resource) => ({ id: resource.id, label: `/${resource.id}` }));
 

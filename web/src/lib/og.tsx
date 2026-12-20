@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { API_BASE } from "./api/resources";
-import { getContent } from "./content";
-import { defaultLocale } from "./i18n/config";
+import { getContent, sharedIdentity } from "./content";
+import type { Locale } from "./i18n/config";
 import { SITE_HOST } from "./site";
 
 /**
@@ -13,14 +13,17 @@ import { SITE_HOST } from "./site";
  * conventions, so the site ships a 1200×630 social preview without committing a
  * binary asset. Colors mirror the light theme and code tokens in
  * src/app/globals.css (inline values are required here: ImageResponse cannot
- * read CSS variables).
+ * read CSS variables). One card is rendered per locale.
  */
 
-const { identity, landing, profile } = getContent(defaultLocale);
+const size = { width: 1200, height: 630 };
+const contentType = "image/png";
 
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-export const alt = `${identity.name} — ${profile.headline}`;
+/** Image metadata for `generateImageMetadata`: one card with a localized alt text. */
+export function ogImageMetadata(locale: Locale) {
+  const { identity, profile } = getContent(locale);
+  return [{ id: "card", alt: `${identity.name} — ${profile.headline}`, size, contentType }];
+}
 
 const OG_COLORS = {
   bg: "#ffffff",
@@ -37,7 +40,7 @@ const OG_COLORS = {
 
 /** The profile picture as a data URL (ImageResponse cannot fetch relative paths). */
 function avatarDataUrl(): string {
-  const bytes = readFileSync(join(process.cwd(), "public", identity.avatar));
+  const bytes = readFileSync(join(process.cwd(), "public", sharedIdentity.avatar));
   return `data:image/jpeg;base64,${bytes.toString("base64")}`;
 }
 
@@ -52,7 +55,8 @@ function JsonLine({ name, value }: { name: string; value: string }) {
   );
 }
 
-export function OgImage() {
+export function OgImage(locale: Locale) {
+  const { identity, landing, profile } = getContent(locale);
   return new ImageResponse(
     (
       <div

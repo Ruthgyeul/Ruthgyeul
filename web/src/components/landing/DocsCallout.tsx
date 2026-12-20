@@ -1,6 +1,6 @@
 import { resources } from "@/lib/api/resources";
 import { getContent } from "@/lib/content";
-import { defaultLocale } from "@/lib/i18n/config";
+import { defaultLocale, localizedPath } from "@/lib/i18n/config";
 import { Container } from "../ui/Container";
 import { ArrowRightIcon } from "../ui/icons";
 
@@ -21,7 +21,7 @@ export function DocsCallout() {
             </p>
           </div>
           <a
-            href="/docs"
+            href={localizedPath(defaultLocale, "/docs")}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-brand no-underline hover:text-brand-strong"
           >
             {landing.calloutAction}
