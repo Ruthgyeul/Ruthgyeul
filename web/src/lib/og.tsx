@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { langQuery } from "./api/locale";
 import { API_BASE } from "./api/resources";
 import { getContent, sharedIdentity } from "./content";
-import type { Locale } from "./i18n/config";
+import { localeMeta, type Locale, type LocaleMeta } from "./i18n/config";
 import { SITE_HOST } from "./site";
 
 /**
@@ -65,6 +65,39 @@ function fontsFor(texts: readonly string[]) {
   }));
 }
 
+type LineBreak = LocaleMeta["lineBreak"];
+
+const HEADLINE_FONT_SIZE = 58;
+
+/** Gap between words when they are laid out as separate items: about one space. */
+const WORD_GAP = Math.round(HEADLINE_FONT_SIZE * 0.25);
+
+/**
+ * The headline, wrapped the way the locale wraps lines. The renderer breaks
+ * Korean between any two syllables, and its own keep-all mode can strand
+ * trailing punctuation on a line of its own, so keep-all locales render each
+ * space-separated word as an unbreakable item of a wrapping row.
+ */
+function Headline({ text, lineBreak }: { text: string; lineBreak: LineBreak }) {
+  const style = {
+    display: "flex",
+    fontSize: HEADLINE_FONT_SIZE,
+    fontWeight: 700,
+    letterSpacing: -1.5,
+    lineHeight: 1.12,
+  } as const;
+  if (lineBreak === "normal") return <div style={style}>{text}</div>;
+  return (
+    <div style={{ ...style, flexWrap: "wrap", columnGap: WORD_GAP }}>
+      {text.split(" ").map((word, index) => (
+        <span key={index} style={{ whiteSpace: "nowrap" }}>
+          {word}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** One `"key": "value"` line of the JSON preview. */
 function JsonLine({ name, value }: { name: string; value: string }) {
   return (
@@ -100,9 +133,7 @@ export function OgImage(locale: Locale) {
           <div style={{ display: "flex", fontSize: 30, color: OG_COLORS.muted }}>{`· ${profile.headline}`}</div>
         </div>
 
-        <div style={{ display: "flex", fontSize: 58, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1.12 }}>
-          {landing.headline}
-        </div>
+        <Headline text={landing.headline} lineBreak={localeMeta[locale].lineBreak} />
 
         <div
           style={{

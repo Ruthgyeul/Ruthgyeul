@@ -23,10 +23,16 @@ export interface LocaleMeta {
   ogLocale: string;
   /** The language's name in that language, shown in the language switcher. */
   endonym: string;
+  /**
+   * Where lines may wrap: "normal" lets the renderer break inside words where
+   * the script allows it; "keep-all" wraps only between space-separated words
+   * (Korean). Used by the social card; the site applies the same rule in CSS.
+   */
+  lineBreak: "normal" | "keep-all";
 }
 
 export const localeMeta: Record<Locale, LocaleMeta> = {
-  en: { htmlLang: "en", hreflang: "en-US", ogLocale: "en_US", endonym: "English" },
+  en: { htmlLang: "en", hreflang: "en-US", ogLocale: "en_US", endonym: "English", lineBreak: "normal" },
 };
 
 /** Cookie that stores a language the visitor picked explicitly. */
