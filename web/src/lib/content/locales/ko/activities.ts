@@ -1,6 +1,11 @@
 import type { ActivitiesDictionary } from "../../dictionary";
 
 export const activities = {
+  "gdgoc-inha-lead": {
+    org: "GDGoC INHA",
+    role: "코어 리드 · 기술팀",
+    highlights: ["챕터 기술팀을 이끌고 있습니다."],
+  },
   "gdgoc-inha": {
     org: "GDGoC INHA",
     role: "코어 멤버 · 기술팀 FE",

@@ -197,6 +197,7 @@ export interface Period {
 export const PERIOD_STATUS = { present: "present", onHold: "on-hold" } as const;
 
 export const experience = [
+  { id: "gdgoc-inha-lead", period: { from: "2026.12", to: PERIOD_STATUS.present } },
   { id: "gdgoc-inha", period: { from: "2025.03", to: "2025.06" } },
   { id: "arbitrum", period: { from: "2025.02", to: "2026.09" } },
   { id: "hyperbolic", period: { from: "2025.02", to: PERIOD_STATUS.present } },
@@ -217,6 +218,11 @@ export type EducationId = (typeof education)[number]["id"];
 
 /** Clubs, communities and events I've taken part in, newest first. */
 export const activities = [
+  {
+    id: "gdgoc-inha-lead",
+    period: { from: "2026.12", to: PERIOD_STATUS.present },
+    tags: ["Leadership", "Next.js", "TypeScript", "AWS"],
+  },
   {
     id: "gdgoc-inha",
     period: { from: "2025.03", to: "2025.06" },
