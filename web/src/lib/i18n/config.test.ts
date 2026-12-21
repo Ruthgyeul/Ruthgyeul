@@ -22,6 +22,8 @@ describe("locale list", () => {
 describe("isLocale / toLocale", () => {
   it("accepts only configured locales", () => {
     expect(isLocale(defaultLocale)).toBe(true);
+    expect(isLocale("ko")).toBe(true);
+    expect(isLocale("ko-KR")).toBe(false);
     expect(isLocale("xx")).toBe(false);
     expect(isLocale(undefined)).toBe(false);
     expect(isLocale(["en"])).toBe(false);
@@ -56,6 +58,11 @@ describe("localizedPath", () => {
     expect(localizedPath(defaultLocale, "/")).toBe("/");
     expect(localizedPath(defaultLocale, "/docs#profile")).toBe("/docs#profile");
   });
+
+  it("prefixes Korean pages with /ko", () => {
+    expect(localizedPath("ko", "/")).toBe("/ko");
+    expect(localizedPath("ko", "/docs#profile")).toBe("/ko/docs#profile");
+  });
 });
 
 describe("splitLocalePath", () => {
@@ -68,6 +75,8 @@ describe("splitLocalePath", () => {
   it("strips a locale prefix", () => {
     expect(splitLocalePath(`/${defaultLocale}/docs`)).toEqual({ locale: defaultLocale, path: "/docs" });
     expect(splitLocalePath(`/${defaultLocale}`)).toEqual({ locale: defaultLocale, path: "/" });
+    expect(splitLocalePath("/ko/docs")).toEqual({ locale: "ko", path: "/docs" });
+    expect(splitLocalePath("/ko")).toEqual({ locale: "ko", path: "/" });
   });
 
   it("leaves unknown first segments in the path", () => {

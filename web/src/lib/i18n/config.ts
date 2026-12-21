@@ -8,7 +8,7 @@
  * `src/lib/content/locales/`.
  */
 
-export const locales = ["en"] as const;
+export const locales = ["en", "ko"] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -33,6 +33,7 @@ export interface LocaleMeta {
 
 export const localeMeta: Record<Locale, LocaleMeta> = {
   en: { htmlLang: "en", hreflang: "en-US", ogLocale: "en_US", endonym: "English", lineBreak: "normal" },
+  ko: { htmlLang: "ko", hreflang: "ko-KR", ogLocale: "ko_KR", endonym: "한국어", lineBreak: "keep-all" },
 };
 
 /** Cookie that stores a language the visitor picked explicitly. */
