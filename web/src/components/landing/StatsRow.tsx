@@ -1,13 +1,15 @@
-import { awards, learning, mainSkills, projects, tools } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import type { Locale } from "@/lib/i18n/config";
 import { deriveStats } from "@/lib/stats";
 import { Container } from "../ui/Container";
 
-const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning });
-
 /** Headline numbers derived from content (see lib/stats.ts). */
-export function StatsRow() {
+export function StatsRow({ locale }: { locale: Locale }) {
+  const { awards, landing, learning, mainSkills, projects, tools, ui } = getContent(locale);
+  const stats = deriveStats({ awards, projects, skills: mainSkills, tools, learning }, locale, landing.stats);
+
   return (
-    <section aria-label="Highlights" className="pb-14 sm:pb-20">
+    <section aria-label={ui.nav.highlights} className="pb-14 sm:pb-20">
       <Container>
         <ul className="grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
           {stats.map((stat) => (

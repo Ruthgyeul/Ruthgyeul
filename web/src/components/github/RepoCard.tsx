@@ -1,5 +1,7 @@
-import { labels } from "@/lib/content";
+"use client";
+
 import { relativeTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { GithubRepo } from "@/lib/github-types";
 import { languageColor } from "@/lib/theme";
 import { CardLink } from "../ui/Card";
@@ -8,6 +10,7 @@ import { RepoIcon, StarIcon } from "../ui/icons";
 
 /** Tile for one public repository from the live GitHub feed. */
 export function RepoCard({ repo }: { repo: GithubRepo }) {
+  const { labels, locale } = useI18n();
   return (
     <CardLink href={repo.url} className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -31,7 +34,7 @@ export function RepoCard({ repo }: { repo: GithubRepo }) {
           <StarIcon size={13} />
           {repo.stars}
         </span>
-        <span className="ml-auto">{relativeTime(repo.pushedAt)}</span>
+        <span className="ml-auto">{relativeTime(repo.pushedAt, locale)}</span>
       </div>
     </CardLink>
   );

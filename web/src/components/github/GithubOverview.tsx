@@ -1,6 +1,7 @@
 "use client";
 
-import { labels, links } from "@/lib/content";
+import { links } from "@/lib/content";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { GithubPayload } from "@/lib/github-types";
 import type { GithubStatus } from "@/hooks/useGithubData";
 import { Card } from "../ui/Card";
@@ -12,8 +13,9 @@ import { RecentActivity } from "./RecentActivity";
 import { RepoCard } from "./RepoCard";
 
 function LoadingState() {
+  const { ui } = useI18n();
   return (
-    <div aria-busy="true" aria-label="Loading GitHub activity" className="space-y-4">
+    <div aria-busy="true" aria-label={ui.github.loading} className="space-y-4">
       <div className="h-[88px] animate-pulse rounded-xl border border-line bg-surface" />
       <div className="h-56 animate-pulse rounded-xl border border-line bg-surface" />
     </div>
@@ -21,6 +23,7 @@ function LoadingState() {
 }
 
 function ErrorState() {
+  const { labels } = useI18n();
   return (
     <Card className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-fg-muted">{labels.githubUnavailable}</p>
@@ -32,6 +35,7 @@ function ErrorState() {
 }
 
 function ReadyState({ data }: { data: GithubPayload }) {
+  const { labels, ui } = useI18n();
   return (
     <div className="space-y-4">
       <GithubStats data={data} />
@@ -44,7 +48,7 @@ function ReadyState({ data }: { data: GithubPayload }) {
         <div className="grid gap-4 lg:grid-cols-2">
           {data.languages.length > 0 && (
             <Card>
-              <LanguageBar languages={data.languages} title={labels.languages} />
+              <LanguageBar languages={data.languages} title={labels.languages} otherLabel={ui.github.otherLanguages} />
             </Card>
           )}
           {data.recent.length > 0 && (

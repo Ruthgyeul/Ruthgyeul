@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "@/hooks/useTheme";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { cn } from "./ui/cn";
 import { MoonIcon, SunIcon } from "./ui/icons";
 
@@ -10,12 +11,13 @@ import { MoonIcon, SunIcon } from "./ui/icons";
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme();
+  const { nav } = useI18n().ui;
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label="Dark theme"
+      aria-label={nav.toggleDarkTheme}
       aria-pressed={theme === null ? undefined : theme === "dark"}
       className={cn(
         "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg",

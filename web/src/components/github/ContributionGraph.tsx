@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { contributionLabel, monthName, WEEKDAY_SHORT } from "@/lib/format";
+import { contributionLabel, monthName, weekdayNames } from "@/lib/format";
+import { interpolate } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { COLUMNS, ROWS } from "@/lib/github";
 import type { GithubPayload } from "@/lib/github-types";
 import { contribShades } from "@/lib/theme";
@@ -20,6 +22,8 @@ const shadeFor = (level: number): string => contribShades[level] ?? contribShade
  * scrolled to the right so the most recent weeks are visible first.
  */
 export function ContributionGraph({ data }: { data: GraphData }) {
+  const { format, locale, ui } = useI18n();
+  const contributionMessages = { none: format.noContributions, some: format.contributions };
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,7 +40,7 @@ export function ContributionGraph({ data }: { data: GraphData }) {
             className="grid shrink-0 gap-[3px] pt-5 text-right font-mono text-[10px] leading-none text-fg-subtle"
             style={{ gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
           >
-            {WEEKDAY_SHORT.map((day, row) => (
+            {weekdayNames(locale).map((day, row) => (
               <span key={day} className="flex items-center">
                 {LABELED_ROWS.has(row) ? day : ""}
               </span>
@@ -50,20 +54,20 @@ export function ContributionGraph({ data }: { data: GraphData }) {
             >
               {data.monthLabels.map((label, column) => (
                 <span key={column} className="whitespace-nowrap">
-                  {monthName(label)}
+                  {monthName(label, locale)}
                 </span>
               ))}
             </div>
             <div
               role="img"
-              aria-label={`GitHub contribution graph: ${data.totalLastYear} contributions in the last year`}
+              aria-label={interpolate(ui.github.graph, { count: data.totalLastYear })}
               className="grid gap-[3px]"
               style={{ gridTemplateColumns: `repeat(${COLUMNS}, 1fr)` }}
             >
               {data.cells.map((level, index) => (
                 <span
                   key={index}
-                  title={contributionLabel(data.dates[index] ?? "", data.counts[index] ?? 0)}
+                  title={contributionLabel(data.dates[index] ?? "", data.counts[index] ?? 0, locale, contributionMessages)}
                   className="aspect-square rounded-[3px]"
                   style={{ background: shadeFor(level) }}
                 />
@@ -73,11 +77,11 @@ export function ContributionGraph({ data }: { data: GraphData }) {
         </div>
       </div>
       <div aria-hidden className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-fg-subtle">
-        <span className="mr-1">Less</span>
+        <span className="mr-1">{ui.github.less}</span>
         {contribShades.map((shade) => (
           <span key={shade} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: shade }} />
         ))}
-        <span className="ml-1">More</span>
+        <span className="ml-1">{ui.github.more}</span>
       </div>
     </div>
   );

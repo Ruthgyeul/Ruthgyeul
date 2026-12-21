@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { identity } from "@/lib/content";
+import { sharedIdentity as identity } from "@/lib/content";
 import { cn } from "./cn";
 
 /**

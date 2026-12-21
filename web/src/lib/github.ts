@@ -171,6 +171,12 @@ export interface LangSlice {
 }
 
 /**
+ * Name of the slice that folds the long tail of languages. It is a data key,
+ * not display text: the UI shows the localized label for it.
+ */
+export const OTHER_LANGUAGE = "Other";
+
+/**
  * Aggregate a repo language distribution by primary language, most-used first.
  * Anything past `limit` distinct languages is folded into an "Other" slice so
  * the bar always sums to 100%.
@@ -196,7 +202,7 @@ export function aggregateLanguages(languages: Array<string | null>, limit = 6): 
     pct: round1((count / total) * 100),
   }));
   if (otherCount > 0) {
-    slices.push({ name: "Other", count: otherCount, pct: round1((otherCount / total) * 100) });
+    slices.push({ name: OTHER_LANGUAGE, count: otherCount, pct: round1((otherCount / total) * 100) });
   }
   return slices;
 }

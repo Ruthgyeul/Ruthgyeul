@@ -1,42 +1,27 @@
 import { Fragment, type ReactNode } from "react";
 import { resources, type ResourceId } from "@/lib/api/resources";
-import {
-  activities,
-  awards,
-  educationEntries,
-  experience,
-  focusAreas,
-  identity,
-  labels,
-  learning,
-  mainSkills,
-  profile,
-  projects,
-  socials,
-  tools,
-} from "@/lib/content";
+import { getContent, socials, type SiteContent } from "@/lib/content";
+import type { Locale } from "@/lib/i18n/config";
 import { Chip, ChipList } from "../ui/Chip";
 import { ExternalLink } from "../ui/ExternalLink";
 import { AttrList, AttrRow } from "./AttrList";
 import { GithubSection } from "./GithubSection";
 import { StaticSection } from "./StaticSection";
 
-const primaryEducation = educationEntries[0];
-
 /**
  * How each resource is documented. Typed as a full Record so adding a
  * resource to the registry fails to compile until it has a section here.
  */
-const sections: Record<ResourceId, () => ReactNode> = {
-  profile: () => (
-    <StaticSection id="profile">
+const sections: Record<ResourceId, (content: SiteContent) => ReactNode> = {
+  profile: ({ locale, identity, profile, focusAreas, educationEntries, labels }) => (
+    <StaticSection id="profile" locale={locale}>
       <AttrList>
         <AttrRow term="name">{identity.name}</AttrRow>
         <AttrRow term="role">{profile.headline}</AttrRow>
         <AttrRow term="focus">{focusAreas.join(", ")}</AttrRow>
-        {primaryEducation && (
+        {educationEntries[0] && (
           <AttrRow term="school">
-            {primaryEducation.org} · {primaryEducation.title} · {primaryEducation.note}
+            {educationEntries[0].org} · {educationEntries[0].title} · {educationEntries[0].note}
           </AttrRow>
         )}
         <AttrRow term="currently">{profile.currently}</AttrRow>
@@ -47,8 +32,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  experience: () => (
-    <StaticSection id="experience">
+  experience: ({ locale, experience, labels }) => (
+    <StaticSection id="experience" locale={locale}>
       <AttrList>
         {experience.map((item) => (
           <AttrRow key={`${item.org}-${item.role}`} term={item.duration}>
@@ -64,8 +49,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  projects: () => (
-    <StaticSection id="projects">
+  projects: ({ locale, projects, labels }) => (
+    <StaticSection id="projects" locale={locale}>
       <AttrList>
         {projects.map((project) => (
           <AttrRow key={project.repoUrl} term={project.scope === "team" ? labels.teamProjects : labels.personalProjects}>
@@ -83,8 +68,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  awards: () => (
-    <StaticSection id="awards">
+  awards: ({ locale, awards, labels }) => (
+    <StaticSection id="awards" locale={locale}>
       <AttrList>
         {awards.map((award) => (
           <AttrRow key={`${award.date}-${award.title}`} term={award.date}>
@@ -101,8 +86,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  stack: () => (
-    <StaticSection id="stack">
+  stack: ({ locale, mainSkills, tools, learning }) => (
+    <StaticSection id="stack" locale={locale}>
       <AttrList>
         <AttrRow term="main stack">
           <ChipList items={mainSkills} size="sm" />
@@ -117,8 +102,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  education: () => (
-    <StaticSection id="education">
+  education: ({ locale, educationEntries }) => (
+    <StaticSection id="education" locale={locale}>
       <AttrList>
         {educationEntries.map((entry) => (
           <AttrRow key={entry.org} term={entry.org}>
@@ -131,8 +116,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
     </StaticSection>
   ),
 
-  activities: () => (
-    <StaticSection id="activities">
+  activities: ({ locale, activities }) => (
+    <StaticSection id="activities" locale={locale}>
       <AttrList>
         {activities.map((item) => (
           <AttrRow key={`${item.org}-${item.role}`} term={item.duration}>
@@ -151,8 +136,8 @@ const sections: Record<ResourceId, () => ReactNode> = {
 
   github: () => <GithubSection />,
 
-  contact: () => (
-    <StaticSection id="contact">
+  contact: ({ locale, labels }) => (
+    <StaticSection id="contact" locale={locale}>
       <AttrList>
         {socials.map((social) => (
           <AttrRow key={social.id} term={social.id}>
@@ -170,11 +155,12 @@ const sections: Record<ResourceId, () => ReactNode> = {
 };
 
 /** Every resource in registry order. */
-export function ResourceSections() {
+export function ResourceSections({ locale }: { locale: Locale }) {
+  const content = getContent(locale);
   return (
     <>
       {resources.map((resource) => (
-        <Fragment key={resource.id}>{sections[resource.id]()}</Fragment>
+        <Fragment key={resource.id}>{sections[resource.id](content)}</Fragment>
       ))}
     </>
   );

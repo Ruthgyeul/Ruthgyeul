@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { identity } from "@/lib/content";
+import { sharedIdentity as identity } from "@/lib/content";
 import {
   aggregateLanguages,
   buildGrid,

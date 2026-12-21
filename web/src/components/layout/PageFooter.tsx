@@ -1,9 +1,12 @@
-import { labels, socials } from "@/lib/content";
+import { getContent, socials } from "@/lib/content";
+import type { Locale } from "@/lib/i18n/config";
 import { SocialIcon } from "../SocialIcon";
 import { Container, type ContainerWidth } from "../ui/Container";
 
 /** Site footer shared by every page: copyright and profiles. */
-export function PageFooter({ width }: { width?: ContainerWidth }) {
+export function PageFooter({ locale, width }: { locale: Locale; width?: ContainerWidth }) {
+  const { labels } = getContent(locale);
+
   return (
     <footer className="border-t border-line">
       <Container

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { ErrorScreen } from "@/components/ErrorScreen";
 import { useCurrentPath } from "@/hooks/useCurrentPath";
-import { errorCopy } from "@/lib/content";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 /**
  * Client error boundary: if a runtime error escapes React, show the 500 screen
@@ -11,6 +11,7 @@ import { errorCopy } from "@/lib/content";
  */
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const path = useCurrentPath();
+  const { errorCopy } = useI18n();
 
   useEffect(() => {
     // Surface the error for debugging; real logging can be wired here later.

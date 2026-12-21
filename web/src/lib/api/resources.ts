@@ -2,29 +2,19 @@
  * Public API resource registry — the single source for `/api/v1/*`, the
  * reference docs (`/docs`) and the landing-page console.
  *
- * Every static resource is built from content.ts, so the JSON a visitor sees in
- * a code panel is exactly what the matching endpoint returns. Adding a resource
- * means adding one entry here; routes, navigation and docs pick it up.
+ * Every static resource is built from the site content of one locale, so the
+ * JSON a visitor sees in a code panel is exactly what the matching endpoint
+ * returns for that locale. Adding a resource means adding one entry here plus
+ * its title and summary in each dictionary (`docs.resources`); routes,
+ * navigation and docs pick it up.
  *
  * Only public information already shown on the site may appear here.
  */
 
-import {
-  activities,
-  awards,
-  bio,
-  educationEntries,
-  experience,
-  focusAreas,
-  identity,
-  labels,
-  learning,
-  mainSkills,
-  profile,
-  projects,
-  socials,
-  tools,
-} from "../content";
+import { getContent, socials, type SiteContent } from "../content";
+import type { Locale } from "../i18n/config";
+import { langQuery } from "./locale";
+import type { PaletteLink } from "../palette";
 import type { JsonValue } from "../json";
 
 /** Path prefix of the static JSON endpoints. */
@@ -33,16 +23,12 @@ export const API_BASE = "/api/v1";
 interface ResourceBase {
   /** URL segment, docs anchor and nav key. Lowercase letters and dashes only. */
   id: string;
-  /** Short heading, e.g. "Retrieve the profile". */
-  title: string;
-  /** One-sentence description shown under the heading. */
-  summary: string;
 }
 
-/** Served as static JSON from content.ts at `${API_BASE}/<id>`. */
+/** Served as JSON built from the site content at `${API_BASE}/<id>`. */
 export interface StaticResource extends ResourceBase {
   kind: "static";
-  build: () => JsonValue;
+  build: (content: SiteContent) => JsonValue;
 }
 
 /** Served by an existing live route (e.g. the hourly-cached GitHub proxy). */
@@ -53,7 +39,13 @@ export interface LiveResource extends ResourceBase {
 
 export type Resource = StaticResource | LiveResource;
 
-const primaryEducation = educationEntries[0];
+/** Heading and one-sentence description of a resource, from the dictionary. */
+export interface ResourceCopy {
+  /** Short heading, e.g. "Retrieve the profile". */
+  title: string;
+  /** One-sentence description shown under the heading. */
+  summary: string;
+}
 
 /** Drop `undefined` fields so builders can pass optional content through. */
 const compact = (record: Record<string, JsonValue | undefined>): { [key: string]: JsonValue } =>
@@ -63,28 +55,24 @@ export const resources = [
   {
     kind: "static",
     id: "profile",
-    title: "Retrieve the profile",
-    summary: "Who I am and what I focus on. Stable across versions.",
-    build: () =>
-      compact({
+    build: ({ identity, profile, focusAreas, bio, educationEntries }) => {
+      const school = educationEntries[0];
+      return compact({
         name: identity.name,
         handle: identity.githubHandle,
         role: profile.headline,
         focus: [...focusAreas],
         bio,
         currently: profile.currently,
-        school: primaryEducation
-          ? { name: primaryEducation.org, program: primaryEducation.title, standing: primaryEducation.note }
-          : undefined,
+        school: school ? { name: school.org, program: school.title, standing: school.note } : undefined,
         status: profile.availability,
-      }),
+      });
+    },
   },
   {
     kind: "static",
     id: "experience",
-    title: "List roles",
-    summary: "Teams, developer communities and ambassador programs, newest first.",
-    build: () =>
+    build: ({ experience }) =>
       experience.map((item) => ({
         organization: item.org,
         role: item.role,
@@ -95,9 +83,7 @@ export const resources = [
   {
     kind: "static",
     id: "projects",
-    title: "List projects",
-    summary: "Personal and team projects with publicly available source code.",
-    build: () =>
+    build: ({ projects }) =>
       projects.map((project) =>
         compact({
           name: project.name,
@@ -113,9 +99,7 @@ export const resources = [
   {
     kind: "static",
     id: "awards",
-    title: "List awards",
-    summary: "Hackathon and competition results, with the part I owned.",
-    build: () =>
+    build: ({ awards }) =>
       awards.map((award) =>
         compact({
           date: award.date,
@@ -129,9 +113,7 @@ export const resources = [
   {
     kind: "static",
     id: "stack",
-    title: "Retrieve the stack",
-    summary: "Languages, frameworks and infrastructure I use day to day, and what I'm learning next.",
-    build: () => ({
+    build: ({ mainSkills, tools, learning }) => ({
       languages_and_frameworks: [...mainSkills],
       tools: [...tools],
       learning: [...learning],
@@ -140,9 +122,7 @@ export const resources = [
   {
     kind: "static",
     id: "education",
-    title: "List education",
-    summary: "Degree and long-running programs, most important first.",
-    build: () =>
+    build: ({ educationEntries }) =>
       educationEntries.map((entry) => ({
         organization: entry.org,
         program: entry.title,
@@ -153,9 +133,7 @@ export const resources = [
   {
     kind: "static",
     id: "activities",
-    title: "List activities",
-    summary: "Clubs, communities and events I've taken part in, newest first.",
-    build: () =>
+    build: ({ activities }) =>
       activities.map((item) => ({
         organization: item.org,
         role: item.role,
@@ -168,15 +146,11 @@ export const resources = [
     kind: "live",
     id: "github",
     path: "/api/github",
-    title: "Retrieve GitHub activity",
-    summary: "Live contributions, streaks, languages and public repositories, cached for an hour.",
   },
   {
     kind: "static",
     id: "contact",
-    title: "Reach me",
-    summary: labels.contactBody,
-    build: () => ({
+    build: ({ labels }) => ({
       profiles: Object.fromEntries(socials.map((social) => [social.id, social.href])),
       availability: `${labels.available} · ${labels.availTip}`,
     }),
@@ -194,6 +168,13 @@ export const staticResources: readonly StaticResource[] = resources.filter(
 export const resourcePath = (resource: Resource): string =>
   resource.kind === "static" ? `${API_BASE}/${resource.id}` : resource.path;
 
+/**
+ * URL that returns a resource in `locale`: the path plus `?lang=` for static
+ * resources outside the default locale. Live resources are not localized.
+ */
+export const resourceUrl = (resource: Resource, locale: Locale): string =>
+  resource.kind === "static" ? `${resourcePath(resource)}${langQuery(locale)}` : resource.path;
+
 /** Look up a static resource by its URL segment. */
 export const findStaticResource = (id: string): StaticResource | undefined =>
   staticResources.find((resource) => resource.id === id);
@@ -203,4 +184,15 @@ export function getResource(id: ResourceId): Resource {
   const resource = resources.find((entry) => entry.id === id);
   if (!resource) throw new Error(`Unknown resource: ${id}`);
   return resource;
+}
+
+/** ⌘K palette entries for every resource: "<title> — /<id>", searchable by summary. */
+export function resourcePaletteLinks(locale: Locale, hrefFor: (id: ResourceId) => string): PaletteLink[] {
+  const { docs } = getContent(locale);
+  return resources.map((resource) => ({
+    id: resource.id,
+    label: `${docs.resources[resource.id].title} — /${resource.id}`,
+    href: hrefFor(resource.id),
+    keywords: docs.resources[resource.id].summary,
+  }));
 }

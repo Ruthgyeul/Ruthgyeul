@@ -2,11 +2,10 @@
 
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { filterPaletteItems, type PaletteItem } from "@/lib/palette";
 import { cn } from "./ui/cn";
 import { ArrowUpRightIcon, SearchIcon } from "./ui/icons";
-
-const PLACEHOLDER = "Search sections and profiles…";
 
 /** Group items by their `group` while preserving the original order. */
 function groupItems(items: readonly PaletteItem[]): Array<[string, PaletteItem[]]> {
@@ -25,6 +24,7 @@ function groupItems(items: readonly PaletteItem[]): Array<[string, PaletteItem[]
  * it, Escape (handled by useCommandPalette) or a backdrop click closes it.
  */
 export function CommandPalette({ items, onClose }: { items: readonly PaletteItem[]; onClose: () => void }) {
+  const { palette } = useI18n().ui;
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const listId = useId();
@@ -64,7 +64,7 @@ export function CommandPalette({ items, onClose }: { items: readonly PaletteItem
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={palette.label}
         onClick={(event) => event.stopPropagation()}
         className="w-full max-w-lg overflow-hidden rounded-xl border border-line-strong bg-bg shadow-raised"
       >
@@ -75,8 +75,8 @@ export function CommandPalette({ items, onClose }: { items: readonly PaletteItem
             onChange={(event) => onQueryChange(event.target.value)}
             onKeyDown={onInputKeyDown}
             autoFocus
-            placeholder={PLACEHOLDER}
-            aria-label={PLACEHOLDER}
+            placeholder={palette.placeholder}
+            aria-label={palette.placeholder}
             role="combobox"
             aria-expanded="true"
             aria-controls={listId}
@@ -88,8 +88,8 @@ export function CommandPalette({ items, onClose }: { items: readonly PaletteItem
           </kbd>
         </div>
 
-        <div id={listId} role="listbox" aria-label="Results" className="max-h-[min(60vh,22rem)] overflow-y-auto p-2">
-          {results.length === 0 && <p className="px-3 py-8 text-center text-sm text-fg-muted">No results found.</p>}
+        <div id={listId} role="listbox" aria-label={palette.results} className="max-h-[min(60vh,22rem)] overflow-y-auto p-2">
+          {results.length === 0 && <p className="px-3 py-8 text-center text-sm text-fg-muted">{palette.noResults}</p>}
 
           {groupItems(results).map(([group, groupItemsList]) => (
             <div key={group} role="group" aria-label={group} className="mb-1 last:mb-0">

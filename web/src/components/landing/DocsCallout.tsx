@@ -1,10 +1,13 @@
 import { resources } from "@/lib/api/resources";
-import { landing } from "@/lib/content";
+import { getContent } from "@/lib/content";
+import { localizedPath, type Locale } from "@/lib/i18n/config";
 import { Container } from "../ui/Container";
 import { ArrowRightIcon } from "../ui/icons";
 
 /** Quiet hand-off to the reference: what it covers and a link to open it. */
-export function DocsCallout() {
+export function DocsCallout({ locale }: { locale: Locale }) {
+  const { landing } = getContent(locale);
+
   return (
     <section aria-labelledby="callout-heading" className="pb-16 sm:pb-24">
       <Container>
@@ -18,7 +21,7 @@ export function DocsCallout() {
             </p>
           </div>
           <a
-            href="/docs"
+            href={localizedPath(locale, "/docs")}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-brand no-underline hover:text-brand-strong"
           >
             {landing.calloutAction}

@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { langQuery } from "./api/locale";
 import { API_BASE } from "./api/resources";
-import { identity, landing, profile } from "./content";
+import { getContent, sharedIdentity } from "./content";
+import { localeMeta, type Locale, type LocaleMeta } from "./i18n/config";
 import { SITE_HOST } from "./site";
 
 /**
@@ -12,12 +14,17 @@ import { SITE_HOST } from "./site";
  * conventions, so the site ships a 1200×630 social preview without committing a
  * binary asset. Colors mirror the light theme and code tokens in
  * src/app/globals.css (inline values are required here: ImageResponse cannot
- * read CSS variables).
+ * read CSS variables). One card is rendered per locale.
  */
 
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-export const alt = `${identity.name} — ${profile.headline}`;
+const size = { width: 1200, height: 630 };
+const contentType = "image/png";
+
+/** Image metadata for `generateImageMetadata`: one card with a localized alt text. */
+export function ogImageMetadata(locale: Locale) {
+  const { identity, profile } = getContent(locale);
+  return [{ id: "card", alt: `${identity.name} — ${profile.headline}`, size, contentType }];
+}
 
 const OG_COLORS = {
   bg: "#ffffff",
@@ -34,8 +41,61 @@ const OG_COLORS = {
 
 /** The profile picture as a data URL (ImageResponse cannot fetch relative paths). */
 function avatarDataUrl(): string {
-  const bytes = readFileSync(join(process.cwd(), "public", identity.avatar));
+  const bytes = readFileSync(join(process.cwd(), "public", sharedIdentity.avatar));
   return `data:image/jpeg;base64,${bytes.toString("base64")}`;
+}
+
+/**
+ * ImageResponse's built-in font has no Hangul, and passing `fonts` replaces
+ * it, so Pretendard (OTF: the renderer cannot read WOFF2) is loaded only for
+ * cards whose text contains Hangul; other cards keep the default font.
+ */
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+
+const PRETENDARD_WEIGHTS = { Regular: 400, SemiBold: 600, Bold: 700 } as const;
+
+function fontsFor(texts: readonly string[]) {
+  if (!texts.some((text) => HANGUL.test(text))) return undefined;
+  const dir = join(process.cwd(), "node_modules", "pretendard", "dist", "public", "static");
+  return Object.entries(PRETENDARD_WEIGHTS).map(([style, weight]) => ({
+    name: "Pretendard",
+    data: readFileSync(join(dir, `Pretendard-${style}.otf`)),
+    weight,
+    style: "normal" as const,
+  }));
+}
+
+type LineBreak = LocaleMeta["lineBreak"];
+
+const HEADLINE_FONT_SIZE = 58;
+
+/** Gap between words when they are laid out as separate items: about one space. */
+const WORD_GAP = Math.round(HEADLINE_FONT_SIZE * 0.25);
+
+/**
+ * The headline, wrapped the way the locale wraps lines. The renderer breaks
+ * Korean between any two syllables, and its own keep-all mode can strand
+ * trailing punctuation on a line of its own, so keep-all locales render each
+ * space-separated word as an unbreakable item of a wrapping row.
+ */
+function Headline({ text, lineBreak }: { text: string; lineBreak: LineBreak }) {
+  const style = {
+    display: "flex",
+    fontSize: HEADLINE_FONT_SIZE,
+    fontWeight: 700,
+    letterSpacing: -1.5,
+    lineHeight: 1.12,
+  } as const;
+  if (lineBreak === "normal") return <div style={style}>{text}</div>;
+  return (
+    <div style={{ ...style, flexWrap: "wrap", columnGap: WORD_GAP }}>
+      {text.split(" ").map((word, index) => (
+        <span key={index} style={{ whiteSpace: "nowrap" }}>
+          {word}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /** One `"key": "value"` line of the JSON preview. */
@@ -49,7 +109,9 @@ function JsonLine({ name, value }: { name: string; value: string }) {
   );
 }
 
-export function OgImage() {
+export function OgImage(locale: Locale) {
+  const { identity, landing, profile } = getContent(locale);
+  const fonts = fontsFor([identity.name, profile.headline, landing.headline, profile.focus]);
   return new ImageResponse(
     (
       <div
@@ -71,9 +133,7 @@ export function OgImage() {
           <div style={{ display: "flex", fontSize: 30, color: OG_COLORS.muted }}>{`· ${profile.headline}`}</div>
         </div>
 
-        <div style={{ display: "flex", fontSize: 58, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1.12 }}>
-          {landing.headline}
-        </div>
+        <Headline text={landing.headline} lineBreak={localeMeta[locale].lineBreak} />
 
         <div
           style={{
@@ -88,7 +148,7 @@ export function OgImage() {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", color: OG_COLORS.codeDim }}>
-            <span style={{ display: "flex" }}>{`GET ${SITE_HOST}${API_BASE}/profile`}</span>
+            <span style={{ display: "flex" }}>{`GET ${SITE_HOST}${API_BASE}/profile${langQuery(locale)}`}</span>
             <span style={{ display: "flex", color: OG_COLORS.success }}>200 OK</span>
           </div>
           <div style={{ display: "flex", color: OG_COLORS.codeFg }}>{"{"}</div>
@@ -98,6 +158,6 @@ export function OgImage() {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, ...(fonts ? { fonts } : {}) },
   );
 }
