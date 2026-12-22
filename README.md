@@ -44,6 +44,7 @@
 
 | Organization | Role | Period |
 |---|---|---|
+| GDGoC Inha | Core Lead, Tech Team | 2026.12 – present |
 | GDGoC Inha | Core Member, Tech Team (FE) | 2025.03 – 2025.06 |
 | Arbitrum | Ambassador | 2025.02 – 2026.09 |
 | Hyperbolic | Ambassador | 2025.02 – |

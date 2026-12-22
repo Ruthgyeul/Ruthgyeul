@@ -4,7 +4,7 @@ export const profile = {
   name: "이재아",
   headline: "풀스택 개발자",
   availability: "새로운 기회에 열려 있습니다",
-  currently: "Hyperbolic 앰배서더",
+  currently: "GDGoC INHA 기술팀 리드",
   bio: "Next.js 화면부터 Node.js·Spring API, Solidity 컨트랙트, 그 아래의 서버까지 웹 제품을 처음부터 끝까지 만드는 풀스택 개발자입니다. 인하대학교 컴퓨터공학과에 재학 중입니다.",
   focusAreas: {
     "full-stack": "풀스택",
@@ -69,6 +69,7 @@ export const profile = {
     },
   },
   experience: {
+    "gdgoc-inha-lead": { org: "GDGoC INHA 코어 리드", role: "기술팀 리드" },
     "gdgoc-inha": { org: "GDGoC INHA 코어 멤버", role: "기술팀 FE" },
     arbitrum: { org: "Arbitrum", role: "앰배서더" },
     hyperbolic: { org: "Hyperbolic", role: "앰배서더" },

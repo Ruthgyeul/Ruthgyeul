@@ -4,7 +4,7 @@ export const profile = {
   name: "Jaeah Lee",
   headline: "Full-Stack Developer",
   availability: "Available for new opportunities",
-  currently: "Hyperbolic Ambassador",
+  currently: "GDGoC at Inha Tech Team Lead",
   bio: "A full-stack developer who ships web products end to end — Next.js interfaces, Node.js and Spring APIs, Solidity contracts and the servers underneath. Studying Computer Science and Engineering at Inha University.",
   focusAreas: {
     "full-stack": "Full-Stack",
@@ -69,6 +69,7 @@ export const profile = {
     },
   },
   experience: {
+    "gdgoc-inha-lead": { org: "GDGoC at Inha: Core Lead", role: "Tech Team Lead" },
     "gdgoc-inha": { org: "GDGoC at Inha: Core Member", role: "Tech Team FE" },
     arbitrum: { org: "Arbitrum", role: "Ambassador" },
     hyperbolic: { org: "Hyperbolic", role: "Ambassador" },

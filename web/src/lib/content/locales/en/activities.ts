@@ -1,6 +1,11 @@
 import type { ActivitiesDictionary } from "../../dictionary";
 
 export const activities = {
+  "gdgoc-inha-lead": {
+    org: "GDGoC at Inha",
+    role: "Core Lead · Tech Team",
+    highlights: ["Leading the chapter's Tech Team."],
+  },
   "gdgoc-inha": {
     org: "GDGoC at Inha",
     role: "Core Member · Tech Team FE",
